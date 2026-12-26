@@ -12,7 +12,7 @@ const tag = (s, n = 0) => `<span class="tag s-${s === 'cancel' ? 'no' : s}">${ic
 const states = r => r.status !== 'ok' ? tag(r.status) : [['ok', r.left], ...['line', 'printing', 'printed', 'picked'].map(s => [s, count(r, s)])].filter(x => x[1]).map(([s, n]) => tag(s, r.qty > 1 ? n : 0)).join(' ');
 const title = r => r.name || (r.num ? 'Model ' + r.num : 'A model from ' + site(r.url)), copies = n => plural(n, 'copy', 'copies');
 const dot = c => { const k = c.toLowerCase(), m = { 'any color': 'any', 'as shown': 'shown' }[k] || (/^(black|white|gray|red|orange|yellow|green|blue|purple|pink|brown|gold|silver|clear)$/.test(k) ? k : ''); return m ? `<span class="dot ${m}" aria-hidden="true"></span> ` : ''; };
-const keep = () => { if (!Data.save()) { toast('This device wouldn’t save that. Check that it has free space and private browsing is off.'); return false; } syncSoon(); return true; };
+const keep = () => { if (!Data.save()) { (Working.on ? Working.fail : toast)('This device wouldn’t save that. Check that it has free space and private browsing is off.'); return false; } syncSoon(); return true; };
 const btn = (act, text, id = '', cls = '') => `<button class="btn ${cls}" type="button" data-do="${act}" data-id="${esc(id)}">${text}</button>`;
 const readBtn = `<button class="rd" type="button" data-do="read" aria-label="Read this aloud">${icon('aloud')}</button>`, titled = t => `<div class="titled"><h1 tabindex="-1">${t}</h1>${readBtn}</div>`;
 const err = '<p class="err" role="alert"></p>', pin = (name, label, hint = '') => `<label class="field">${label}${hint ? `<small>${hint}</small>` : ''}<input class="pin" name="${name}" inputmode="numeric" autocomplete="off" maxlength="6" pattern="[0-9]*" required></label>`;
@@ -45,7 +45,7 @@ ACTIONS.tab = b => { tab = b.dataset.id; F = { q: '' }; draw(true); }; ACTIONS.l
 const done1 = msg => { if (!keep()) return false; if ($('#ksheet').open) close(); draw(); if (msg) toast(msg); return true; }, after = msg => { done1(msg); $('main h1')?.focus({ preventScroll: true }); };
 function sheetForm(heading, html, word, go, cancel = 'Cancel') { // go returns an error to show, or nothing when it's done
   open(heading, `<form class="f" id="f">${html}${err}<button class="btn main" type="submit">${word}</button></form>`, cancel);
-  const f = $('#f'); f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('[type=submit]'), E = $('.err', f); E.textContent = ''; b.disabled = true; let r; try { r = await go(new FormData(f), f); } catch (x) { r = 'Something went wrong. Please try again.'; console.error(x); } b.disabled = false; if (r) E.textContent = r; }; return f;
+  const f = $('#f'); f.onsubmit = async e => { e.preventDefault(); const b = f.querySelector('[type=submit]'), E = $('.err', f); E.textContent = ''; b.disabled = true; let r; try { r = await Working.run('Working…', () => go(new FormData(f), f), 120); } catch (x) { r = 'Something went wrong. Please try again.'; console.error(x); } b.disabled = false; if (r) E.textContent = r; }; return f;
 }
 async function copy(text, what) { try { await navigator.clipboard.writeText(text); toast(what + ' copied'); return true; } catch { open('Copy this', `<p>This browser didn’t allow copying. Press and hold the text to copy it.</p><p class="code">${esc(text)}</p>`); return false; } }
 
@@ -216,10 +216,10 @@ const syncText = () => SYNC.on ? 'Checking for requests…' : SYNC.err ? SYNC.er
 const showSync = () => { const e = $('#sync'); if (e) e.textContent = syncText(); };
 function syncSoon() { if (!D.link) return; clearTimeout(soon); soon = setTimeout(() => sync(), 3000); } // after a change, so linked people see it
 async function sync(asked) {
-  if (!D.link || SYNC.on) return; SYNC.on = true; showSync(); let r = null;
+  if (!D.link || SYNC.on) return; SYNC.on = true; if (asked) Working.show('Checking for changes…'); showSync(); let r = null;
   try { r = await Link.check(); SYNC.err = ''; SYNC.at = Date.now(); } catch (e) { if (e.message === 'gone' && D.link) { D.link = null; D.people.forEach(p => { p.link = null; }); Data.save(); if (owner()) open('Linking has stopped', '<p>Your links ended, most likely because they weren’t used for a year. Your requests are all still here. You can turn linking on again under Set up.</p>'); } SYNC.err = problem(e); }
-  SYNC.on = false; if (!owner()) return; const idle = !$('#ksheet').open && !A && !W && !J;
-  if (r?.changed && idle && ['review', 'people'].includes(tab)) draw(); else { showSync(); if (r?.changed) stale = true; } if (r?.added || r?.canceled) toast([r.added ? `${plural(r.added, 'new request')}` : '', r.canceled ? `${r.canceled} canceled` : ''].filter(Boolean).join(', ')); else if (asked) toast(SYNC.err || 'Nothing new');
+  SYNC.on = false; if (!owner()) { if (asked) Working.off(); return; } const idle = !$('#ksheet').open && !A && !W && !J;
+  if (r?.changed && idle && ['review', 'people'].includes(tab)) draw(); else { showSync(); if (r?.changed) stale = true; } const news = r?.added || r?.canceled ? [r.added ? `${plural(r.added, 'new request')}` : '', r.canceled ? `${r.canceled} canceled` : ''].filter(Boolean).join(', ') : ''; if (asked) SYNC.err ? Working.fail(SYNC.err) : Working.done(news || 'Nothing new.'); else if (news && !Working.on) toast(news);
 }
 setInterval(() => { if (document.hidden) return; if (D.link && owner() && tab === 'review') sync(); if (mode === 'linked' && !J) lookNow(); }, 12e4);
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (D.link && Date.now() - SYNC.at > 3e4) sync(); if (mode === 'linked' && !J) lookNow(); }); addEventListener('online', () => { Link.finishShut(); if (D.link) sync(); if (mode === 'linked') lookNow(); });
@@ -232,7 +232,7 @@ function linkShow(p) {
   const u = Link.url(p); open(`Link for ${esc(p.name)}`, `<p>Send this to ${esc(p.name)} privately, or let them point their camera at the code. It’s only for them.</p>${qr(u)}${navigator.share ? btn('linkshare', 'Send the link', p.id, 'main') : ''}${btn('linkcopy', 'Copy the link', p.id, navigator.share ? '' : 'main')}<p class="small soft">Anyone who has this link can ask as ${esc(p.name)} and see their requests, until you turn it off. For a child, a parent should open it.</p>`);
 }
 const TURNON = '<p>Each person you choose gets a private link or code. Their requests then come straight to Review, and they can follow each one.</p><p>Requests pass through an online mailbox that we run on Google’s service. Your phones scramble them first, so we can’t read them. Everything else stays on this device.</p>';
-async function linkPerson(p) { const b = $('#f [type=submit]'), was = b?.textContent; if (b) b.textContent = 'Making the link…'; say('Making the link'); const bad = await linkTry(p); if (bad && b) b.textContent = was; return bad; }
+async function linkPerson(p) { Working.show('Making the link…'); const bad = await linkTry(p); if (bad) Working.off(); else Working.done('The link is ready.'); return bad; }
 async function linkTry(p) { try { await Link.turnOn(); await Link.linkUp(p); } catch (e) { if (e.message === 'gone') { D.link = null; D.people.forEach(x => { x.link = null; }); Data.save(); return 'Linking had stopped because it wasn’t used. Try again to turn it back on.'; } return problem(e); } draw(); linkShow(p); syncSoon(); }
 Object.assign(ACTIONS, {
   checknow: own(() => sync(true)), linkshow: own(b => linkShow(personOf(b.dataset.id))),
@@ -242,7 +242,7 @@ Object.assign(ACTIONS, {
   newperson: own(() => sheetForm('Add a person', '<label class="field">Nickname<input name="n" maxlength="24" autocomplete="off" required></label>', 'Add', d => { const n = d.get('n').trim(); if (!n) return 'Type a nickname.'; if (D.people.some(x => x.name.toLowerCase() === n.toLowerCase())) return 'Someone already has that nickname.'; const p = { id: Data.id(), name: n, link: null }; D.people.push(p); if (done1('Added')) ACTIONS.person({ dataset: { id: p.id } }); })),
   linking: own(() => open('Linked phones', D.link ? `<p>Linking is on. ${plural(D.people.filter(p => p.link && !p.link.ended).length, 'person has', 'people have')} a link. Manage each one under People.</p><p class="small soft">${syncText()}</p>${btn('linkallow', 'Go to People', '', 'main')}${btn('linkalloff', 'Turn off linking', '', 'bad')}` : `${TURNON}<p>To start, open People, choose someone and tap Link their phone.</p>${btn('linkallow', 'Go to People', '', 'main')}`)),
   linkallow: own(() => { close(); tab = 'people'; draw(true); }),
-  linkalloff: own(() => { sheetForm('Turn off linking?', '<p>Every private link stops working, and the online mailbox is deleted. Your requests stay here. People can still send requests by message.</p>', 'Turn off linking', async () => { const l = D.link; D.link = null; D.people.forEach(p => { p.link = null; }); if (!done1()) return; toast(await Link.shutLater(l) ? 'Linking is off' : 'Linking is off. The mailbox will be deleted when there’s a signal.'); }); $('#f [type=submit]').className = 'btn bad'; })
+  linkalloff: own(() => { sheetForm('Turn off linking?', '<p>Every private link stops working, and the online mailbox is deleted. Your requests stay here. People can still send requests by message.</p>', 'Turn off linking', async () => { Working.show('Turning off linking…'); const l = D.link; D.link = null; D.people.forEach(p => { p.link = null; }); if (!done1()) return; toast(await Link.shutLater(l) ? 'Linking is off' : 'Linking is off. The mailbox will be deleted when there’s a signal.'); }); $('#f [type=submit]').className = 'btn bad'; })
 });
 
 /* ---------- Linked phones: the other person's side ---------- */
@@ -255,9 +255,9 @@ const joinScreen = () => { const now = Link.me || Link.load(); return `${Art.pri
 let LOOK = { err: '', on: false };
 const lookText = () => LOOK.on ? 'Checking…' : LOOK.err ? LOOK.err : Link.me.at ? `Checked ${day(Data.dayOf(Link.me.at)) === 'Today' ? 'at ' + clockAt(Link.me.at) : day(Data.dayOf(Link.me.at))}` : 'Not checked yet';
 async function lookNow(sent, asked) {
-  if (!Link.me || LOOK.on) return; LOOK.on = true; const e = $('#look'); if (e) e.textContent = lookText(); const was = JSON.stringify(Link.mine()); let ok = true;
+  if (!Link.me || LOOK.on) return; LOOK.on = true; if (sent || asked) Working.show(sent ? 'Sending…' : 'Checking for changes…'); const e = $('#look'); if (e) e.textContent = lookText(); const was = JSON.stringify(Link.mine()); let ok = true;
   try { await Link.look(); LOOK.err = ''; } catch (x) { ok = false; LOOK.err = x.message === 'gone' ? 'This link was turned off.' : x.message === 'off' ? 'Linking is switched off for now.' : x.message === 'many' ? 'You have 20 requests waiting to be seen. The rest will go later.' : problem(x); }
-  LOOK.on = false; if (mode !== 'linked') return; if (tab === 'mine' && !J) { if ($('#ksheet').open) stale = true; else draw(); } if (sent) toast(ok ? 'Sent' : 'Saved. It will be sent when there’s a signal.'); else if (asked) toast(ok ? was === JSON.stringify(Link.mine()) ? 'Nothing new' : 'Up to date' : LOOK.err); if (Link.me?.out.length && ok) lookNow();
+  LOOK.on = false; if (mode !== 'linked') { if (sent || asked) Working.off(); return; } if (tab === 'mine' && !J) { if ($('#ksheet').open) stale = true; else draw(); } if (sent) Working.done(ok ? 'Sent.' : 'Saved. It will be sent when there’s a signal.'); else if (asked) ok ? Working.done(was === JSON.stringify(Link.mine()) ? 'Nothing new.' : 'Up to date.') : Working.fail(LOOK.err); if (Link.me?.out.length && ok) lookNow();
 }
 function mineScreen() {
   const l = Link.mine(), me = Link.me, stops = me.stops || [];
@@ -269,13 +269,13 @@ function mineScreen() {
 const asLinked = f => (b, e) => { if (mode === 'linked' && Link.me) f(b, e); };
 Object.assign(ACTIONS, {
   ltab: asLinked(b => { tab = b.dataset.id; if (tab === 'mine') A = null; draw(true); if (tab === 'mine') lookNow(); }), looknow: asLinked(() => lookNow(false, true)), lnohome: () => { store.set('lhome', 1); draw(); },
-  joinyes: async b => { if (!J) return; const l = J, now = Link.me || Link.load(); b.disabled = true; b.textContent = 'Linking…'; say('Linking'); try { await Link.post({ a: 'look', b: l.b, pt: l.pt, r: '' }); } catch (e) { b.disabled = false; b.textContent = 'Link this phone'; $('main .err').textContent = e.message === 'gone' ? `This link was turned off. Ask ${l.to} for a new one.` : problem(e); return; }
-    if (!(now && now.b === l.b) && !Link.join(l)) { b.disabled = false; $('main .err').textContent = 'This phone wouldn’t save it. Check that private browsing is off.'; return; } J = null; W = null; A = null; draft = null; mode = 'linked'; tab = 'mine'; navigator.storage?.persist?.().catch(() => {}); draw(true); lookNow(); ACTIONS.tour(); },
+  joinyes: async b => { if (!J) return; const l = J, now = Link.me || Link.load(); Working.show('Linking…'); try { await Link.post({ a: 'look', b: l.b, pt: l.pt, r: '' }); } catch (e) { Working.off(); $('main .err').textContent = e.message === 'gone' ? `This link was turned off. Ask ${l.to} for a new one.` : problem(e); return; }
+    if (!(now && now.b === l.b) && !Link.join(l)) { Working.off(); $('main .err').textContent = 'This phone wouldn’t save it. Check that private browsing is off.'; return; } J = null; W = null; A = null; draft = null; mode = 'linked'; tab = 'mine'; navigator.storage?.persist?.().catch(() => {}); draw(true); lookNow(); ACTIONS.tour(); Working.done(`This phone is linked to ${l.to}.`); },
   joinno: () => { J = null; if (Link.me || Link.load()) { mode = 'linked'; tab = 'mine'; draw(true); lookNow(); } else start(); },
   pastelink: () => { if (D.set.name) return; sheetForm('Paste your link', '<p>Copy the private link you were sent, then paste it here.</p><label class="field">Link<textarea name="m" rows="4" required></textarea></label>', 'Continue', d => { if (!Link.readLink(d.get('m'))) return 'That isn’t a private link. Copy the whole message and try again.'; close(); A = null; tryJoin(d.get('m')); draw(true); }); },
   mylink: asLinked(() => copy(Link.myLink(), 'Your link')), lstop: asLinked(b => { const r = Link.mine().find(r => r.id === b.dataset.id); if (r) { sheetForm('Cancel this request?', `<p>${esc(title(r))}, ${copies(r.qty)}</p>`, 'Cancel the request', () => { Link.stop(r.id); close(); draw(true); toast('Canceled'); lookNow(); }, 'Keep it'); $('#f [type=submit]').className = 'btn bad'; } }),
   lmsg: asLinked(b => { const r = Link.mine().find(r => r.id === b.dataset.id); if (r) requestMessage({ ...r, person: Link.me.me }, Link.me.to); }),
-  unlinkme: asLinked(() => { const me = Link.me; sheetForm('Unlink this phone?', `<p>Your list is removed from this phone. ${esc(me.to)} keeps what you asked for.${me.out.length ? ' Requests that weren’t sent yet are lost.' : ''}</p>`, 'Unlink this phone', async () => { await Link.leave(); close(); mode = 'owner'; tab = 'review'; A = null; draft = null; start(); toast('This phone is unlinked'); }); $('#f [type=submit]').className = 'btn bad'; })
+  unlinkme: asLinked(() => { const me = Link.me; sheetForm('Unlink this phone?', `<p>Your list is removed from this phone. ${esc(me.to)} keeps what you asked for.${me.out.length ? ' Requests that weren’t sent yet are lost.' : ''}</p>`, 'Unlink this phone', async () => { Working.show('Unlinking…'); await Link.leave(); close(); mode = 'owner'; tab = 'review'; A = null; draft = null; start(); toast('This phone is unlinked'); }); $('#f [type=submit]').className = 'btn bad'; })
 });
 
 /* ---------- Finished ---------- */
@@ -334,7 +334,7 @@ async function wnext(d) {
 
 /* ---------- Things that react as you type ---------- */
 function wire() {
-  const w = $('#w'); if (w) { w.onsubmit = async e => { e.preventDefault(); const b = w.querySelector('[type=submit]'); b.disabled = true; const r = await wnext(new FormData(w)); b.disabled = false; if (r) $('.err', w).textContent = r; }; const p = $('#pins'); if (p) w.onchange = () => { p.hidden = w.elements.u.value !== 'shared'; }; }
+  const w = $('#w'); if (w) { w.onsubmit = async e => { e.preventDefault(); const b = w.querySelector('[type=submit]'); b.disabled = true; const r = await Working.run('Working…', () => wnext(new FormData(w)), 120); b.disabled = false; if (r) $('.err', w).textContent = r; }; const p = $('#pins'); if (p) w.onchange = () => { p.hidden = w.elements.u.value !== 'shared'; }; }
   const a = $('#ask'); if (a) { let named = !!draft.n; a.oninput = e => { const f = a.elements; if (e.target.name === 'n') named = !!f.n.value; if (e.target.name === 'l') { const m = Data.model(f.l.value); $('#found').innerHTML = f.l.value.trim() ? m ? foundText(m) : 'Keep going, or paste the whole link.' : ''; if (m && m.name && !named) f.n.value = m.name; } draft = { p: f.p?.value || '', l: f.l.value, n: f.n.value, c: f.c.value, q: +f.q.value || 1, t: f.t.value }; }; a.onsubmit = e => { e.preventDefault(); const r = askSend(new FormData(a)); if (r) $('.err', a).textContent = r; }; }
   const q = $('#q'); if (q) q.oninput = () => { F.q = q.value.trim(); $('#out').innerHTML = doneOut(); say(`${doneList().length} found`); };
 }

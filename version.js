@@ -3,7 +3,7 @@
 self.APP = {
   id: '3d-print-requests',
   name: '3D Print Requests',
-  version: '1.1.0',
+  version: '1.2.0',
   url: 'https://jimperry-panda2770.github.io/3d-print-requests/',
   // The address that receives feedback. It can only add feedback, never show it.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -14,6 +14,10 @@ self.APP = {
   more: 'https://jimperry-panda2770.github.io/app-list/',
   thanks: 'With thanks to the designers who share their models online. This app isn\u2019t connected with MakerWorld, Bambu Lab, Printables, Thingiverse or any other model site. QR codes are drawn with QR Code Generator by Kazuhiko Arase. Read aloud icon by Microsoft, from Fluent System Icons.',
   notes: [
+    { version: '1.2.0', date: 'December 26, 2026', main: 'A clear message shows while the app is working.', items: [
+      'Linking a phone, sending a request, backups and feedback show a message until they’re finished.',
+      'A message covers the screen until it’s finished, so an extra tap can’t do anything by mistake. Then it tells you what happened.'
+    ] },
     { version: '1.1.0', date: 'December 26, 2026', main: 'Link people’s phones to your app.', items: [
       'Give someone a private link or code. Their requests come straight to Review, and they can follow each one.',
       'Linked people see printer notices as they are now, and can cancel until a print starts.',
