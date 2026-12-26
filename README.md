@@ -4,7 +4,9 @@ For anyone with a 3D printer whose family and friends keep asking for prints. Fr
 
 **App:** https://jimperry-panda2770.github.io/3d-print-requests/
 
-Everything stays on the owner's device. There is no sign-up, no online database, no ads and no tracking.
+Everything stays on the owner's device, unless they turn on linking. There is no sign-up, no ads and no tracking.
+
+**Linking** is optional. The owner gives a person a private link, and that person's requests arrive by themselves. Notes pass through a small online mailbox (`mailbox` in `version.js`). The phones scramble every note first, and the key is only in the link.
 
 ## How a request travels
 
@@ -22,6 +24,7 @@ If `version.js` is not changed, phones keep the old copy.
 | File | What it is |
 | --- | --- |
 | `app.js` | The screens |
+| `link.js` | Linking: private links, scrambling, and passing notes through the mailbox |
 | `data.js` | What is saved, reading links and requests, following a print, the PIN check, backups, deleting and clearing |
 | `art.js` | The printer drawing |
 | `qrcode.js` | QR Code Generator by Kazuhiko Arase, MIT License |

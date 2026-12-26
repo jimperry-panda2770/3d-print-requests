@@ -8,7 +8,7 @@ const today = () => iso(new Date()), plus = (s, n) => { const d = at(s); d.setDa
 const monthsBack = n => { const d = new Date(), day = d.getDate(); d.setHours(12); d.setDate(1); d.setMonth(d.getMonth() - n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return iso(d); };
 const id = () => crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
 const COLORS = ['As shown', 'Any color', 'Black', 'White', 'Gray', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple', 'Pink', 'Brown', 'Gold', 'Silver', 'Clear'], MAX = 20;
-const fresh = () => ({ v: 1, made: today(), owner: null, set: { name: '', keep: 12, backup: '', ask: '' }, people: [], printers: [], colors: [...COLORS], reqs: [] });
+const fresh = () => ({ v: 1, made: today(), owner: null, set: { name: '', keep: 12, backup: '', ask: '' }, link: null, people: [], printers: [], colors: [...COLORS], reqs: [] });
 
 /* ---------- Checking: a message, a backup or damaged data can never bring in anything but these fields ---------- */
 const S = (x, n = 60) => typeof x === 'string' ? x.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]+/g, ' ').trim().slice(0, n) : '', N = (x, max = 9e15) => Number.isFinite(x) ? Math.min(max, Math.max(0, x)) : 0, I = (x, max) => Math.round(N(x, max));
@@ -28,6 +28,8 @@ function model(text) {
   const last = p.split('/').filter(Boolean).pop() || '', num = (last.match(/(?:^|[-_])(\d{4,10})(?=$|[-_])/) || [])[1] || ''; return { url: u.href, num, name: /[a-z]{3}/i.test(last) ? nice(last.replace(/(?:^|[-_])\d{4,10}(?=$|[-_])/, '')) : '' };
 }
 const sameKey = r => r.num ? site(r.url) + '#' + r.num : r.url.replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase();
+// The random address and secrets that linking uses
+const HEX = x => typeof x === 'string' && /^[0-9a-f]{32}$/.test(x), SEC = x => typeof x === 'string' && /^[A-Za-z0-9_-]{43}$/.test(x);
 // When a printer can't be used: why, and from when until when. A blank start means now, and a blank end means until the owner says so
 const WHY = { maintenance: 'down for maintenance', repair: 'down for repairs', filament: 'out of filament', other: 'unavailable' }, T16 = x => /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x) && !isNaN(new Date(x)) ? x : '';
 const offClean = o => o && typeof o === 'object' ? { why: one(o.why, Object.keys(WHY), 'other'), from: T16(o.from), until: T16(o.until) } : null;
@@ -38,7 +40,8 @@ function clean(d) {
   if (!d || typeof d !== 'object' || d.v !== 1) return null; const o = fresh(); o.made = D8(d.made) || o.made;
   if (d.owner) o.owner = { pin: pass(d.owner.pin), rec: pass(d.owner.rec), tries: I(d.owner.tries, 99), until: N(d.owner.until) };
   const s = d.set || {}; o.set = { name: S(s.name, 24), keep: one(s.keep, [3, 6, 12], 12), backup: D8(s.backup), ask: D8(s.ask) };
-  o.people = L(d.people).map(p => ({ id: okId(p?.id), name: S(p?.name, 24) })).filter(p => p.id && p.name);
+  const l = d.link; if (l && HEX(l.o) && SEC(l.ot)) o.link = { o: l.o, ot: l.ot, ack: L(l.ack).filter(HEX).slice(0, 1000), drop: L(l.drop).filter(HEX).slice(0, 200) };
+  o.people = L(d.people).map(p => ({ id: okId(p?.id), name: S(p?.name, 24), link: o.link && p?.link && HEX(p.link.b) && SEC(p.link.pt) && SEC(p.link.k) ? { b: p.link.b, pt: p.link.pt, k: p.link.k, seen: D8(p.link.seen), said: S(p.link.said, 20), ended: p.link.ended === true, left: p.link.left === true } : null })).filter(p => p.id && p.name);
   o.printers = L(d.printers).map(p => ({ id: okId(p?.id), name: S(p?.name, 30), colors: Math.max(1, I(p?.colors, 32)), max: Math.max(1, I(p?.max, MAX)), off: offClean(p?.off) })).filter(p => p.id && p.name);
   o.colors = [...new Set(L(d.colors).map(c => S(c, 24)).filter(Boolean))].slice(0, 40); if (!o.colors.length) o.colors = [...COLORS];
   o.reqs = L(d.reqs).map(r => ({ id: okId(r?.id), src: okId(r?.src), person: okId(r?.person), url: web(r?.url)?.href || '', num: /^\d{1,10}$/.test(r?.num) ? r.num : '', name: S(r?.name, 80), color: S(r?.color, 24) || 'Any color', qty: Math.min(MAX, Math.max(1, I(r?.qty))), note: S(r?.note, 200), date: D8(r?.date), end: D8(r?.end), status: one(r?.status, ['new', 'ok', 'no', 'cancel'], 'new'), why: S(r?.why, 200), left: I(r?.left, MAX),
@@ -49,7 +52,7 @@ function clean(d) {
 let D = fresh();
 function load() { let raw = null; try { raw = localStorage.getItem(KEY); } catch { /* storage is off */ } if (raw === null) return 'new'; let d = null; try { d = clean(JSON.parse(raw)); } catch { /* damaged */ } if (!d) return 'damaged'; D = d; return 'ok'; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); return true; } catch { return false; } };
-function eraseAll() { for (const k of Object.keys(localStorage)) if (k.startsWith('3d-print-requests.') && k !== '3d-print-requests.version') localStorage.removeItem(k); D = fresh(); }
+function eraseAll() { for (const k of Object.keys(localStorage)) if (k.startsWith('3d-print-requests.') && k !== '3d-print-requests.version' && k !== '3d-print-requests.closing') localStorage.removeItem(k); D = fresh(); }
 
 /* ---------- PINs, codes and passwords: only a scrambled check is ever kept ---------- */
 const b64 = u => btoa(String.fromCharCode(...new Uint8Array(u))), un64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), rnd = n => crypto.getRandomValues(new Uint8Array(n)), enc = new TextEncoder();
@@ -99,11 +102,15 @@ function readRequests(text) {
   } return out;
 }
 
+// A request that came through a private link. It gets the same checks as a pasted one
+function readNote(o, i) { const u = web(o?.u), m = u && model(u.href); return m && Number.isInteger(o.q) && o.q >= 1 && o.q <= MAX ? { id: i, url: m.url, num: m.num, name: S(o.n, 80) || m.name, color: S(o.c, 24) || 'Any color', qty: o.q, note: S(o.t, 200) } : null; }
+
 /* ---------- Following a print ---------- */
 const personOf = x => D.people.find(p => p.id === x), printerOf = x => D.printers.find(p => p.id === x), reqOf = x => D.reqs.find(r => r.id === x);
 const jobOf = x => { for (const r of D.reqs) { const j = r.jobs.find(j => j.id === x); if (j) return [r, j]; } return [null, null]; };
-const personNamed = name => { let p = D.people.find(p => p.name.toLowerCase() === name.toLowerCase()); if (!p) D.people.push(p = { id: id(), name }); return p; };
-function add(r, src = '') { if (src && D.reqs.some(x => x.src === src)) return null; const n = { id: id(), src, person: personNamed(r.person).id, url: r.url, num: r.num, name: r.name, color: r.color, qty: r.qty, note: r.note, date: today(), end: '', status: 'new', why: '', left: 0, jobs: [] }; D.reqs.push(n); return n; }
+const personNamed = name => { let p = D.people.find(p => p.name.toLowerCase() === name.toLowerCase()); if (!p) D.people.push(p = { id: id(), name, link: null }); return p; };
+const add = (r, src = '') => src && D.reqs.some(x => x.src === src) ? null : addFor(personNamed(r.person), r, src);
+function addFor(p, r, src = '') { if (src && D.reqs.some(x => x.src === src)) return null; const n = { id: id(), src, person: p.id, url: r.url, num: r.num, name: r.name, color: r.color, qty: r.qty, note: r.note, date: today(), end: '', status: 'new', why: '', left: 0, jobs: [] }; D.reqs.push(n); return n; }
 const approve = r => { r.status = 'ok'; r.left = r.qty; r.why = ''; r.end = ''; };
 const decline = (r, why) => { r.status = 'no'; r.why = why; r.left = 0; r.end = today(); };
 const again = r => { const n = { ...r, id: id(), src: '', date: today(), end: '', status: 'ok', why: '', left: r.qty, jobs: [] }; D.reqs.push(n); return n; };
@@ -123,5 +130,5 @@ function dropPrinter(x) { for (const r of D.reqs) for (const j of [...r.jobs]) i
 // Finished requests go after the time the owner chose. Anything still in progress never does
 function tidy() { let back = 0; for (const p of D.printers) if (p.off && !offOf(p)) { p.off = null; back = 1; } if (back) save(); const cut = monthsBack(D.set.keep), n = D.reqs.length; D.reqs = D.reqs.filter(r => !(finished(r) && (r.end || r.date) < cut)); const gone = n - D.reqs.length; if (gone) save(); return gone; }
 
-self.Data = { WHY, offOf, outage, get D() { return D; }, set D(x) { D = x; }, COLORS, MAX, fresh, clean, load, save, eraseAll, lock, fits, tryIt, waitLeft, newRecovery, plainCode, seal, unseal, id, today, plus, gap, at, web, site, model, askLink, readAsk, reqLink, readRequests, personOf, printerOf, reqOf, jobOf, add, approve, decline, again, count, finished, line, assign, off, shift, start, printed, pickUp, cancel, before, dropPerson, dropPrinter, tidy };
+self.Data = { dayOf: t => iso(new Date(t)), WHY, offOf, outage, get D() { return D; }, set D(x) { D = x; }, COLORS, MAX, fresh, clean, load, save, eraseAll, lock, fits, tryIt, waitLeft, newRecovery, plainCode, seal, unseal, id, today, plus, gap, at, web, site, model, askLink, readAsk, reqLink, readRequests, personOf, printerOf, reqOf, jobOf, add, addFor, readNote, readOff, pack, unpack, text: S, approve, decline, again, count, finished, line, assign, off, shift, start, printed, pickUp, cancel, before, dropPerson, dropPrinter, tidy };
 }
