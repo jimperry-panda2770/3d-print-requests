@@ -85,3 +85,4 @@ ol.steps2 { margin: 0; padding: 0; list-style: none; } #ksheet label.field:has(i
 .note.off { border-left: .3rem solid var(--acc); } .note.off p { margin: .2rem 0 0; } .opts small b { font-weight: 700; } .head2 .linkish { font: inherit; }
 .sync { justify-content: space-between; align-items: center; } .sync p { margin: 0; flex: 1; } h2.t { font-size: 1.05rem; margin: 0; overflow-wrap: anywhere; } nav.tabs.two { grid-template-columns: 1fr 1fr; }
 .stack { display: grid; gap: .6rem; justify-items: start; } h3.t { font-size: 1.05rem; margin: 0 0 .2rem; overflow-wrap: anywhere; } #ksheet .list + .btn { margin-top: .8rem; }
+.ln .place { flex: none; align-self: flex-start; min-width: 2.75rem; width: auto; min-height: 2.75rem; padding: .2rem .5rem; font-size: 1.1rem; font-weight: 750; } .place.one { display: grid; place-items: center; border: 2px solid var(--edge); border-radius: 12px; }
