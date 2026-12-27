@@ -3,7 +3,7 @@
 self.APP = {
   id: '3d-print-requests',
   name: '3D Print Requests',
-  version: '1.2.0',
+  version: '1.3.0',
   url: 'https://jimperry-panda2770.github.io/3d-print-requests/',
   // The address that receives feedback. It can only add feedback, never show it.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -14,6 +14,11 @@ self.APP = {
   more: 'https://jimperry-panda2770.github.io/app-list/',
   thanks: 'With thanks to the designers who share their models online. This app isn\u2019t connected with MakerWorld, Bambu Lab, Printables, Thingiverse or any other model site. QR codes are drawn with QR Code Generator by Kazuhiko Arase. Read aloud icon by Microsoft, from Fluent System Icons.',
   notes: [
+    { version: '1.3.0', date: 'December 27, 2026', main: 'The app asks if a print is done, in case you forgot to mark it.', items: [
+      'Open the app when a print should be done by now, and it asks: Finished, Still printing or It failed. Several can be answered together.',
+      'Set time says how long a print takes, so the app knows when to ask. Without a time, it asks after 4 hours.',
+      'Start a print on a busy printer, and you can mark the old one finished or failed right there.'
+    ] },
     { version: '1.2.0', date: 'December 26, 2026', main: 'A clear message shows while the app is working.', items: [
       'Linking a phone, sending a request, backups and feedback show a message until they’re finished.',
       'A message covers the screen until it’s finished, so an extra tap can’t do anything by mistake. Then it tells you what happened.'
