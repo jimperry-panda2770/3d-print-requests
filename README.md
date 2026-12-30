@@ -29,6 +29,7 @@ If `version.js` is not changed, phones keep the old copy.
 | `art.js` | The printer drawing |
 | `qrcode.js` | QR Code Generator by Kazuhiko Arase, MIT License |
 | `kit.js`, `kit.css` | Parts shared with our other apps. Feedback carries no ID, and read aloud uses only voices on the device |
+| `vote.js`, `vote.css` | Vote on ideas. The list comes from the App Feedback script. The same in every app that has it |
 | `theme.js`, `styles.css` | Colors, text sizes and layout |
 | `version.js` | Version number, notes and addresses |
 | `privacy.html` | The privacy page |
