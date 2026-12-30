@@ -3,9 +3,9 @@
 self.APP = {
   id: '3d-print-requests',
   name: '3D Print Requests',
-  version: '1.5.0',
+  version: '1.6.0',
   url: 'https://jimperry-panda2770.github.io/3d-print-requests/',
-  // The address that receives feedback. It can only add feedback, never show it.
+  // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // Where scrambled notes pass between linked phones. Blank turns linking off.
   mailbox: 'https://script.google.com/macros/s/AKfycbzVwcgQ23E94UyZXsANjHFWDeiXTyDt3fTy5DHJdEBGmv1v3ZNAMCg44ZUp_gJOIC1_/exec',
@@ -14,6 +14,11 @@ self.APP = {
   more: 'https://jimperry-panda2770.github.io/app-list/',
   thanks: 'With thanks to the designers who share their models online. This app isn\u2019t connected with MakerWorld, Bambu Lab, Printables, Thingiverse or any other model site. QR codes are drawn with QR Code Generator by Kazuhiko Arase. Read aloud icon by Microsoft, from Fluent System Icons.',
   notes: [
+    { version: '1.6.0', date: 'December 30, 2026', main: 'Vote on what comes next.', items: [
+      'Vote on ideas, under More: give a thumbs up or a thumbs down to ideas for the app. You have only a few thumbs up, so pick the ones you want most.',
+      'The same screen shows what’s planned and what’s already here. The list can change every Sunday.',
+      'Votes send your thumbs and a random number that’s used only for voting, so each phone counts once. Feedback still has no number.'
+    ] },
     { version: '1.5.0', date: 'December 29, 2026', main: 'Feedback has a plain Comment choice.', items: [
       'Under Feedback, choose Comment when it isn’t an idea, a problem or a question.'
     ] },
