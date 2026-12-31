@@ -26,7 +26,7 @@ setInterval(() => { if (!hasPin() || mode === 'home' || document.hidden) return;
 const outside = () => { grace = Date.now() + 12e4; }; // choosing a file, sending a message or opening a model leaves the app for a moment
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (hasPin() && mode === 'owner' && Date.now() > grace) lock(true); return; } if (hasPin() && mode !== 'home' && Date.now() - touched > LIMIT) lock(true); else if (shown !== today() && !W) { Data.tidy(); if (!$('#ksheet').open && !A) draw(); } });
 document.addEventListener('click', e => { if (e.target.closest('a[target=_blank], a[href^="sms:"], a[href^="mailto:"]')) outside(); }, true);
-addEventListener('storage', e => { if (e.key === '3d-print-requests.data') { Data.load(); D = Data.D; if (!$('#ksheet').open && !A && !W) draw(); } if (e.key === '3d-print-requests.linked' && mode === 'linked') { if (!Link.load()) return location.reload(); if (tab === 'mine' && !$('#ksheet').open) draw(); } });
+addEventListener('storage', e => { if (e.key === '3d-print-requests.data') { if (W?.damaged || W?.lost) return location.reload(); Data.load(); D = Data.D; if (!$('#ksheet').open && !A && !W) draw(); } if (e.key === '3d-print-requests.linked' && mode === 'linked') { if (!Link.load()) return location.reload(); if (tab === 'mine' && !$('#ksheet').open) draw(); } });
 
 /* ---------- Drawing ---------- */
 const TABS = [['review', 'clock', 'Review'], ['queue', 'list', 'Queue'], ['done', 'box', 'Finished'], ['people', 'people', 'People'], ['setup', 'gear', 'Set up']];
@@ -76,7 +76,7 @@ function sure(heading, text, word, go) { // the PIN if there is one, or a plain 
   sheetForm(heading, text + (hasPin() ? pin('p', 'Type your PIN to confirm') : ''), word, async d => { if (hasPin()) { const r = await Data.tryIt(D.owner, D.owner.pin, d.get('p')); if (r !== 'yes') return r === 'wait' ? waitText(D.owner) : 'That’s not the PIN. Nothing was changed.'; } return go(); }); $('#f [type=submit]').className = 'btn bad';
 }
 ACTIONS.forgot = () => open('Forgot your PIN?', `<p>Nobody else can reset it, because nothing leaves this device.</p>${btn('userec', 'Use my recovery code', '', 'main')}${btn('restore', 'Bring back a backup')}${btn('erase0', 'Erase everything and start over', '', 'bad')}`);
-ACTIONS.userec = () => sheetForm('Recovery code', `<label class="field">The 16 letters and numbers you wrote down<input name="c" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" required></label>`, 'Continue', async d => { const r = await Data.tryIt(D.owner, D.owner.rec, Data.plainCode(d.get('c'))); if (r !== 'yes') return r === 'wait' ? waitText(D.owner) : 'That code doesn’t match. Check each letter.'; newPin('Choose a new PIN', () => { mode = 'owner'; draw(); }); });
+ACTIONS.userec = () => sheetForm('Recovery code', `<label class="field">The 16 letters and numbers you wrote down<input name="c" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" required></label>`, 'Continue', async d => { const r = await Data.tryIt(D.owner, D.owner.rec, Data.plainCode(d.get('c'))); if (r !== 'yes') return r === 'wait' ? waitText(D.owner) : 'That code doesn’t match. Check each letter.'; newPin('Choose a new PIN', pinBack); });
 ACTIONS.erase0 = () => { sheetForm('Erase everything', `<p>This removes every request, person, printer and setting from this device. It can’t be undone.</p><label class="field">Type ERASE to confirm<input name="w" autocomplete="off" autocapitalize="characters" required></label>`, 'Erase everything', d => d.get('w').trim().toUpperCase() !== 'ERASE' ? 'Type the word ERASE.' : wipe()); $('#f [type=submit]').className = 'btn bad'; };
 function wipe() { const l = D.link; if (l) Link.shutLater(l).then(ok => { if (!ok) toast('The online mailbox will be deleted when there’s a signal.'); }); Data.eraseAll(); D = Data.D; close(); $('#ksheet').innerHTML = ''; applyLook({}); mode = 'owner'; A = null; start(); toast('Everything was erased.'); }
 const easy = p => /^(\d)\1+$/.test(p) || '0123456789'.includes(p) || '9876543210'.includes(p), badPin = (a, b) => !/^\d{6}$/.test(a) ? 'Use 6 numbers.' : easy(a) ? 'That’s too easy to guess. Try another.' : a !== b ? 'The two PINs don’t match.' : '';
@@ -347,7 +347,13 @@ Object.assign(ACTIONS, {
 });
 
 /* ---------- First setup ---------- */
+// Two problems with what was saved. Nothing is written until the person chooses, so the lists stay as they are
+const damaged = () => `${Art.printer(0, 'scene')}<h1 tabindex="-1">Something is wrong with the saved data</h1><p>It’s still on this device, but the app can’t read it. You can bring back a backup, or start over.</p>${btn('restore', 'Bring back a backup', '', 'main')}${btn('erase0', 'Erase and start over', '', 'bad')}`;
+const lostPin = () => `${Art.printer(0, 'scene')}${titled('Your PIN needs to be set again')}<p>Its record on this device is damaged. Everything else you saved is still here.</p>${D.owner?.rec ? btn('userec', 'Use my recovery code', '', 'main') : btn('pinagain', 'Choose a new PIN', '', 'main')}${btn('restore', 'Bring back a backup')}`;
+const pinBack = () => { W = null; mode = 'owner'; tab = 'review'; touched = Date.now(); Data.tidy(); draw(); };
+ACTIONS.pinagain = () => { if (W?.lost && !D.owner?.pin && !D.owner?.rec) newPin('Choose a new PIN', pinBack); };
 function wizard() {
+  if (W.damaged) return damaged(); if (W.lost) return lostPin();
   const s = W.step, bar = s ? `<div class="steps" role="img" aria-label="Step ${s} of 3">${[1, 2, 3].map(n => `<i class="${n <= Math.min(s, 3) ? 'on' : ''}"></i>`).join('')}</div>` : '', form = (html, word = 'Next') => `<form class="f" id="w">${html}${err}<button class="btn main" type="submit">${word}</button>${s < 4 ? btn('wback', 'Back') : ''}</form>`;
   return bar + [
     () => `${Art.printer(7, 'scene')}${titled('3D Print Requests')}${pending.length ? '<p class="note">Someone opened a print request here. It’s meant for the person with the printer. If that’s you, set up the app and the request will be waiting.</p>' : ''}<p>For anyone with a 3D printer, and friends who keep asking.</p><ol class="steps2"><li>Share your request form.</li><li>Friends fill it in and send you a message.</li><li>Paste it here, pick a printer, and check it off.</li></ol><p class="small soft">Everything stays on this device. No sign-up, ads or tracking.</p>${btn('wgo', 'I have a printer', '', 'main wide')}${btn('wask', 'I want something printed', '', 'wide')}${btn('restore', 'Bring back a backup', '', 'wide')}`,
@@ -407,10 +413,10 @@ ACTIONS.looks = () => { const l = store.get('look') || {}; open('Appearance', `<
 /* ---------- Start ---------- */
 function start() {
   const r = Data.load(); D = Data.D; W = null;
-  if (r === 'damaged') { app.innerHTML = `<main class="setup">${Art.printer(0, 'scene')}<h1>Something is wrong with the saved data</h1><p>It’s still on this device, but the app can’t read it. You can bring back a backup, or start over.</p>${btn('restore', 'Bring back a backup', '', 'main')}${btn('erase0', 'Erase and start over', '', 'bad')}</main>`; return; }
+  if (r === 'damaged') { W = { damaged: true }; draw(); return; } if (r === 'ok' && D.set.name && D.owner && !hasPin()) { W = { lost: true }; draw(); return; }
   const ask = fromLink(); if (!D.set.name && Link.load()) { mode = 'linked'; tab = 'mine'; } else if (r === 'new' || !D.set.name) { if (!ask) W = { step: 0, name: '', printer: null }; } else { Data.tidy(); if (hasPin()) mode = 'home'; }
   draw(); Link.finishShut(); if (mode === 'linked') { lookNow(); return; } if (D.link) sync(); if (!ask && !W) { if (mode === 'home' && pending.length) ACTIONS.unlock(); else { takeIn(); setTimeout(askDone, 60); } }
 }
-APP.busy = () => $('#ksheet').open || !!W || !!J || (A?.linked ? !!(draft && (draft.l || draft.n)) : !!A); let late = false; APP.waiting = () => { late = true; }; $('#ksheet').addEventListener('close', () => setTimeout(() => { if (late && !APP.busy()) { late = false; Kit.banner(); } }, 50));
+APP.busy = () => $('#ksheet').open || !!W && !W.damaged || !!J || (A?.linked ? !!(draft && (draft.l || draft.n)) : !!A); let late = false; APP.waiting = () => { late = true; }; $('#ksheet').addEventListener('close', () => setTimeout(() => { if (late && !APP.busy()) { late = false; Kit.banner(); } }, 50));
 start(); startUpdates();
 }
