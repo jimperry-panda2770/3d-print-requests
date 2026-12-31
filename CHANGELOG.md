@@ -1,0 +1,59 @@
+# Changelog
+
+What changed in each version, for developers. People using the app see the notes in `version.js` instead.
+The newest version is first, and must match `version` in `version.js`. The checks fail if it doesn't.
+
+Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **Saved data** (any change to what is stored, and how it is upgraded).
+
+Versions up to 1.6.0 were copied from `version.js` when this file was started.
+
+## [1.6.0] - 2026-12-30
+
+### Changed
+- Vote on ideas, under More: give a thumbs up or a thumbs down to ideas for the app. You have only a few thumbs up, so pick the ones you want most.
+- The same screen shows what’s planned and what’s already here. The list can change every Sunday.
+- Votes send your thumbs and a random number that’s used only for voting, so each phone counts once. Feedback still has no number.
+- For developers: rules, automatic checks and tests. No file that people download changed for this.
+
+## [1.5.0] - 2026-12-29
+
+### Changed
+- Under Feedback, choose Comment when it isn’t an idea, a problem or a question.
+
+## [1.4.0] - 2026-12-27
+
+### Changed
+- Waiting prints have a number. Number 1 is next.
+- Tap a number to pick its place, or use the arrows as before.
+
+## [1.3.0] - 2026-12-27
+
+### Changed
+- Open the app when a print should be done by now, and it asks: Finished, Still printing or It failed. Several can be answered together.
+- Set time says how long a print takes, so the app knows when to ask. Without a time, it asks after 4 hours.
+- Start a print on a busy printer, and you can mark the old one finished or failed right there.
+
+## [1.2.0] - 2026-12-26
+
+### Changed
+- Linking a phone, sending a request, backups and feedback show a message until they’re finished.
+- A message covers the screen until it’s finished, so an extra tap can’t do anything by mistake. Then it tells you what happened.
+
+## [1.1.0] - 2026-12-26
+
+### Changed
+- Give someone a private link or code. Their requests come straight to Review, and they can follow each one.
+- Linked people see printer notices as they are now, and can cancel until a print starts.
+- Linking is optional and off until you turn it on, under People. Requests by message work as before.
+- Add a person yourself, under People.
+
+## [1.0.0] - 2026-12-26
+
+### Changed
+- Friends fill in a short form and send you the request as a message. Paste it in, and it waits for your yes.
+- Works with links from MakerWorld, Printables, Thingiverse and other sites.
+- Each printer has its own list in order. Split copies between printers, and print failed ones again.
+- Mark a printer unavailable, such as for maintenance. Friends see a notice on the form you share.
+- Write a short update to tell someone their print is ready.
+- Everything stays on this device. There is no sign-up, no ads and no tracking.
+- Backups locked with a password, an optional PIN, six themes, four text sizes, high contrast and read aloud.
