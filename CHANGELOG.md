@@ -7,6 +7,19 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.6.0 were copied from `version.js` when this file was started.
 
+## [1.6.1] - 2026-12-31
+
+### Fixed
+- The warning about damaged lists stays after leaving the app and coming back. Before, it turned into an empty app, and the next change replaced what was saved.
+- A damaged PIN record no longer opens the lists without a PIN. The recovery code decides, or a new PIN if that is damaged too.
+- Two-line buttons, theme names, Text size and Finished fit with the largest words and wide letters. Headings that open, request names and the button that chooses a backup are at least 44 pixels tall.
+
+### Changed
+- An update can be installed while the warning about damaged lists shows, because it may be the fix.
+
+### Saved data
+- Nothing changed. Damaged information is left as it is until someone chooses.
+
 ## [1.6.0] - 2026-12-30
 
 ### Changed

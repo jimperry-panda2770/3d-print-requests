@@ -42,16 +42,7 @@ A new screen that shows words from people, files or a service belongs in `inject
 
 ## Known and not fixed yet
 
-The tests name these.
-
-- **Damaged saved data can be lost.** If the lists can't be read, the app keeps them and says so. But leaving the app and coming back turns that warning into an empty app, and the next change replaces what was saved. `data.spec.js` has a test that expects this to fail. It starts complaining as soon as it is fixed.
-- **With the largest words on a phone,** a button whose words need two lines is cut off at the bottom, such as "Copy the message". Theme names run past their tiles. On the smallest phones, 320 by 568, "Link their phone" is cut off too. `layout.spec.js` has the limits.
-- **On the smallest phones, where letters are wide,** "Standard" and "Largest" under Text size run a few pixels past their buttons. GitHub's computers have such letters, so it shows there and not on every computer.
-- **Some things to tap are small.** Headings that open are 43 pixels tall, the button that chooses a backup file is 24, and the names of requests are 23 to 41. Our rule is 44.
-
-One more was found by reading the code: **if only the PIN's record is damaged,** the app opens without a PIN. The app never saves one like that by itself.
-
-If you find something and don't fix it, write it here, and give its test a clear name.
+Nothing that the tests know of. If you find something and don't fix it, write it here, and give its test a clear name.
 
 ## Which browser
 
