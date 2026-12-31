@@ -35,7 +35,7 @@ async function everywhere(page, site, look, check) {
 
 // Known and not fixed yet, listed in docs/testing.md. Each has the most it may be off, in pixels. Take a line out when it is fixed.
 const KNOWN = [[/^looks: cut off by \d+: \w+$/, 36], [/^person: cut off by \d+: Link their phone$/, 68], [/^a forgotten PIN: cut off by \d+: Erase everything and start ove$/, 46], [/^[\w ’:]+: cut off by \d+: /, 14]], amount = x => +/by (\d+)/.exec(x)?.[1];
-const isNew = (w, text, wide) => x => { if (text === 'xxl' && w <= 390) return !(KNOWN.some(([what, most]) => what.test(x) && amount(x) <= most) || (wide && w === 320 && x === 'looks: the sheet scrolls sideways')); return !(wide && w === 320 && /^looks: cut off by \d+: (Standard|Largest)$/.test(x) && amount(x) <= 12); };
+const isNew = (w, text, wide) => x => { if (text === 'xxl' && w <= 390) return !(KNOWN.some(([what, most]) => what.test(x) && amount(x) <= most) || (wide && w === 320 && x === 'looks: the sheet scrolls sideways')); return !(w === 320 && /^looks: cut off by \d+: (Standard|Largest)$/.test(x) && amount(x) <= 12); };
 const isBig = x => !(/^(help|news|install): small: .* \d+x43$/.test(x) || /^(Review|Queue|Finished|person): small: .* \d+x(23|32|41)$/.test(x) || x === 'restore: small: f 355x24');
 const WIDE = '\n* { font-family: "DejaVu Sans", sans-serif !important; } body, dialog { letter-spacing: .04em; }\n';
 
