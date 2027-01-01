@@ -3,7 +3,7 @@
 self.APP = {
   id: '3d-print-requests',
   name: '3D Print Requests',
-  version: '1.9.2',
+  version: '1.9.3',
   url: 'https://jimperry-panda2770.github.io/3d-print-requests/',
   // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -19,6 +19,11 @@ self.APP = {
   more: 'https://jimperry-panda2770.github.io/app-list/',
   thanks: 'With thanks to the designers who share their models online. This app isn\u2019t connected with MakerWorld, Bambu Lab, Printables, Thingiverse or any other model site. QR codes are drawn with QR Code Generator by Kazuhiko Arase. Read aloud icon by Microsoft, from Fluent System Icons.',
   notes: [
+    { version: '1.9.3', date: 'January 1, 2027', main: 'A clearer walkthrough, and easier buttons in the print guide.', items: [
+      'The walkthrough has one step on each screen. Back and Next always stay in the same place, and an X closes it.',
+      'In the Print guide, the buttons at the top are larger on small phones, and the buttons at the bottom keep the same size on every step.',
+      'Short messages stay above the buttons at the bottom, also when the screen turns.'
+    ] },
     { version: '1.9.2', date: 'January 1, 2027', main: 'The print guide’s title and buttons fit on one line.', items: [
       'The guide is now called Print guide, so the X stays beside the other buttons at the top.'
     ] },

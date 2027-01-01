@@ -74,16 +74,8 @@ html:is([data-text=xl], [data-text=xxl]) header.top button { min-width: 44px; he
 @media (max-width: 360px) { .ln { flex-wrap: wrap; } .ln > div { flex: 1 1 7rem; } html[data-text=xxl] nav.tabs button { padding: .15rem 0; font-size: .53rem; } html[data-text=xxl] #ksheet .looks label, html[data-text=xxl] #ksheet .seg label { padding-inline: 0; font-size: .82em; } #ksheet div.seg { display: grid; grid-template-columns: 1fr 1fr; } #ksheet div.seg label, #ksheet div.seg label + label { border: 2px solid var(--e); } }
 /* A button that needs more than one line grows with its words */
 #ksheet .body { grid-auto-rows: max-content; } .tag { max-width: 100%; }
-/* The Print guide. A tall sheet where only the step scrolls, so the buttons under it don't move. Its X takes the place of Close. */
-#ksheet:has(.gbox) { height: 92dvh; } #ksheet:has(.gbox) .foot { display: none; } /* The title and its buttons stay on one line, also on a narrow phone with large words. */
-#ksheet:has(.gbox) .bar { gap: 0; padding-inline: min(1.1rem, 4vw) min(.7rem, 2vw); } #ksheet:has(.gbox) .bar h2 { flex: 1; min-width: 0; white-space: nowrap; font-size: min(1.15em, 5.2vw); } #ksheet:has(.gbox) .bar .round { width: min(2.9rem, 11.5vw); height: min(2.9rem, 11.5vw); } #ksheet:has(.gbox) .bar .round + .round { margin-left: 0; } #ksheet:has(.gbox) .bar .round .ico { width: min(1.5rem, 6.4vw); height: min(1.5rem, 6.4vw); }
-html:is([data-text=xl], [data-text=xxl]) #ksheet:has(.gbox) :is(h3, summary) { font-size: 1rem; } html[data-text=xxl] #ksheet .gnav { gap: .25rem; } html[data-text=xxl] #ksheet .gnav .btn { font-size: .75rem; padding-inline: .1rem; flex-basis: 34%; } html[data-text=xxl] #ksheet .gnav p { font-size: .7rem; }
-#ksheet:has(.gbox) .body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: calc(.8rem + env(safe-area-inset-bottom)); }
-.gbox { flex: 1; min-height: 6rem; overflow-y: auto; display: grid; gap: .6rem; align-content: start; grid-auto-rows: max-content; } .gpart { display: grid; gap: .4rem; border: 3px solid var(--acc); border-radius: 14px; } .gpart[open] { padding: 0 .4rem .4rem; }
-.gpart summary { min-height: 3rem; padding: .5rem .7rem; display: flex; align-items: center; justify-content: center; gap: .6rem; font-size: 1.3rem; font-weight: 750; text-align: center; cursor: pointer; list-style: none; } .gpart summary::-webkit-details-marker { display: none; }
-#ksheet .gpart { border: 3px solid var(--acc); } #ksheet .gpart summary::before { content: none; } #ksheet .gpart .btn { margin-top: .4rem; }
-.gpart summary::after { content: ""; flex: none; width: .5rem; height: .5rem; border: solid; border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); } .gpart[open] summary::after { transform: translateY(2px) rotate(-135deg); }
-.gart { display: block; width: 100%; max-width: 22rem; height: auto; margin: .6rem auto 0; } .gnav { display: flex; align-items: center; gap: .5rem; } .gnav .btn { flex: 0 0 30%; } .gnav p { flex: 1; text-align: center; }
+/* The drawings in the Print guide. The kit does the rest of it. */
+#ksheet .gart { width: 100%; max-width: 22rem; margin-top: .3rem; }
 #ksheet input[type=file] { width: 100%; min-height: 2.75rem; } #ksheet input[type=file]::file-selector-button { min-height: 2.75rem; padding: 0 .9rem; margin-right: .7rem; border: 2px solid var(--edge); border-radius: 12px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 700; }
 
 /* The printer drawing */
@@ -103,6 +95,4 @@ ol.steps2 { margin: 0; padding: 0; list-style: none; } #ksheet label.field:has(i
 .stack { display: grid; gap: .6rem; justify-items: start; } h3.t { font-size: 1.05rem; margin: 0 0 .2rem; overflow-wrap: anywhere; } #ksheet .list + .btn { margin-top: .8rem; }
 .ln .place { flex: none; align-self: flex-start; min-width: 2.75rem; width: auto; min-height: 2.75rem; padding: .2rem .5rem; font-size: 1.1rem; font-weight: 750; } .place.one { display: grid; place-items: center; border: 2px solid var(--edge); border-radius: 12px; }
 #ksheet .looks .sw-fantastic i { background: linear-gradient(90deg, #fff 0 9.09%, #ffafc8 0 18.18%, #74d7ee 0 27.27%, #613915 0 36.36%, #000 0 45.45%, #e40303 0 54.54%, #ff8c00 0 63.63%, #ffed00 0 72.72%, #008026 0 81.81%, #004dff 0 90.9%, #750787 0); }
-/* Messages sit above the buttons at the bottom */
-html #ktoast, html #backnote { bottom: calc(var(--nav, 0px) + 1rem + env(safe-area-inset-bottom)); }
 @media (max-width: 360px) { html[data-text=xxl] #kfeed .seg label { padding-inline: 0; font-size: .74em; } html[data-text=xxl] #kfeed .foot .btn { padding-inline: 0; font-size: .85em; } html:root[data-text=xxl] #ksheet .seg.vtabs label { padding-inline: 0; font-size: 4.6vw; } }

@@ -33,7 +33,7 @@ return { checked: 'January 1, 2027', art: ART, steps: [
   {"part": "Add a model to the queue", "head": "6. Check the printer, plate, and color", "text": "Then tap <b>+ Queue</b>.", "art": ["add-6"]},
   {"part": "Add a model to the queue", "head": "7. If the model has several plates", "text": "Tapping <b>+ Queue</b> shows them all on <b>Add to Queue</b>. Leave them checked to queue them at once, or uncheck any you don’t want. Then tap <b>Confirm to Add</b>.", "art": ["add-7"]},
   {"part": "Start a queued print", "head": "1. Tap the queued model.", "text": "Tap <b>Me</b>, then <b>Print Queue</b>, select the printer, then the model.<br><b>Note:</b> Each printer has its own queue.", "art": ["start-me", "start-1"], "before": "Clear the finished print off the build plate first. Prints in the queue don’t start automatically."},
-  {"part": "Start a queued print", "head": "2. Check the filament color.", "text": "If the right color already matches, <button class=\"linkish\" type=\"button\" data-do=\"guide\" data-id=\"11\">skip to step 5</button>.", "art": ["start-2"]},
+  {"part": "Start a queued print", "head": "2. Check the filament color.", "text": "If the right color already matches, <button class=\"linkish\" type=\"button\" data-do=\"walkstep\" data-id=\"11\">skip to step 5</button>.", "art": ["start-2"]},
   {"part": "Start a queued print", "head": "3. Optional:", "text": "Tap the filament slot to open the color list.", "art": ["start-3"]},
   {"part": "Start a queued print", "head": "4. Optional:", "text": "Tap the color you want, then <b>Confirm</b>.", "art": ["start-4"]},
   {"part": "Start a queued print", "head": "5. Tap Start Print.", "text": "", "art": ["start-5"]},

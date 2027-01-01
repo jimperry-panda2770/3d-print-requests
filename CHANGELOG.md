@@ -7,6 +7,18 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.6.0 were copied from `version.js` when this file was started.
 
+## [1.9.3] - 2027-01-01
+
+### Added
+- `npm run check:standards`, with this app's answers in `scripts/standards-here.json`. It only warns. The workflow and skills use it.
+
+### Changed
+- Shared kit **2.3.1**. The Print guide and both walkthroughs use `Kit.walk()`, in place of the app's own code and styles.
+- The kit keeps short messages above the buttons at the bottom, so the app's own style for that is gone.
+
+### Saved data
+- No change.
+
 ## [1.9.2] - 2027-01-01
 
 ### Fixed
