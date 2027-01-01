@@ -16,6 +16,10 @@ for (const height of [844, 640]) test(`only the step scrolls, and the X closes i
   await page.setViewportSize({ width: 390, height }); await site.open(page); await act(page, 'guide', '6'); await expect(sheet(page).locator('.foot')).toBeHidden(); await expect(next(page)).toBeInViewport({ ratio: 1 });
   expect(await page.locator('#ksheet .body').evaluate(e => e.scrollHeight <= e.clientHeight + 1)).toBe(true); await tap(page, 'Close'); await expect(sheet(page)).toBeHidden();
 });
+test('a section’s header jumps to another section, on one step at a time and on one page', async ({ page, site }) => {
+  await site.open(page); await act(page, 'guide', '0'); await sheet(page).locator('summary').click(); await tap(page, 'Manage the queue'); await expect(head(page)).toHaveText('Open the full queue from Me');
+  await tap(page, 'See all on one page'); await sheet(page).locator('summary').first().click(); await sheet(page).locator('details[open]').getByRole('button', { name: 'Good to know' }).click(); await expect(sheet(page).locator('summary', { hasText: 'Good to know' })).toBeInViewport(); await expect(sheet(page).locator('details[open]')).toHaveCount(0);
+});
 test('a linked phone doesn’t get it', async ({ page, site }) => {
   const l = linked(), box = mailbox(); box.links[l.b] = { o: 'd'.repeat(32), pt: l.pt, notes: [], status: '', r: '1', seen: '' }; await site.open(page, null, { more: { '3d-print-requests.linked': JSON.stringify(l) }, box }); await settle(page);
   await act(page, 'guide', '0'); await expect(sheet(page)).toBeHidden(); await page.locator('header.top [data-do=help]').click(); await expect(sheet(page)).not.toContainText('Print Manager');

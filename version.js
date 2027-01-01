@@ -20,6 +20,7 @@ self.APP = {
   thanks: 'With thanks to the designers who share their models online. This app isn\u2019t connected with MakerWorld, Bambu Lab, Printables, Thingiverse or any other model site. QR codes are drawn with QR Code Generator by Kazuhiko Arase. Read aloud icon by Microsoft, from Fluent System Icons.',
   notes: [
     { version: '1.9.1', date: 'January 1, 2027', main: 'The Print Manager guide has more room for each step.', items: [
+      'Tap a section’s name to jump to another section.',
       'Close is now an X at the top right.',
       'See all on one page is now a small list button at the top.'
     ] },

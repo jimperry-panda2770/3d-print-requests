@@ -11,6 +11,7 @@ Versions up to 1.6.0 were copied from `version.js` when this file was started.
 
 ### Changed
 - The Print Manager guide fills the screen's height and only the step scrolls. Close and See all moved to the top bar as icons, and the intro shows on the first step.
+- A section header opens the list of sections, to jump between them.
 
 ## [1.9.0] - 2027-01-01
 
