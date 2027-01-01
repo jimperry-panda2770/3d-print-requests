@@ -8,6 +8,8 @@ Everything stays on the owner's device, unless they turn on linking. There is no
 
 **Linking** is optional. The owner gives a person a private link, and that person's requests arrive by themselves. Notes pass through a small online mailbox (`mailbox` in `version.js`). The phones scramble every note first, and the key is only in the link.
 
+**Colors:** a friend can pick one from the owner's list, or name another one and add a link to it. The owner can add that color to the list.
+
 ## How a request travels
 
 The form packs the request into the part of a link after `#`, which browsers never send to a website. The friend sends that link in a message from their own phone. The owner's app reads it back, checks every field, and adds it to Review. The same request is never added twice.

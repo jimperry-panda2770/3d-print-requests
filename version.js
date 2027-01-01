@@ -3,7 +3,7 @@
 self.APP = {
   id: '3d-print-requests',
   name: '3D Print Requests',
-  version: '1.7.0',
+  version: '1.8.0',
   url: 'https://jimperry-panda2770.github.io/3d-print-requests/',
   // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -19,6 +19,13 @@ self.APP = {
   more: 'https://jimperry-panda2770.github.io/app-list/',
   thanks: 'With thanks to the designers who share their models online. This app isn\u2019t connected with MakerWorld, Bambu Lab, Printables, Thingiverse or any other model site. QR codes are drawn with QR Code Generator by Kazuhiko Arase. Read aloud icon by Microsoft, from Fluent System Icons.',
   notes: [
+    { version: '1.8.0', date: 'December 31, 2026', main: 'Print something again in one tap, and ask for a color that isn’t on the list.', items: [
+      'Print it again fills in a new request with the same model, color, copies and note. Change what you like before you add it. It’s under Finished.',
+      'On a linked phone, Print it again is under My requests, once a print is ready or picked up.',
+      'Asking for a print has a new choice, Another color. Type the color you’d like, and add a link to it if you have one.',
+      'If you have the printer: a new color is marked in Review. See the color opens its page, and Add to my colors puts it on your list.',
+      'Phones that haven’t updated can still send and open requests. They show the new color’s name, without its link.'
+    ] },
     { version: '1.7.0', date: 'December 31, 2026', main: 'Your phone’s Back button works, and Feedback is on every screen.', items: [
       'Your phone’s Back button closes what’s open or goes back a screen. On the first screen, press it twice to leave the app.',
       'If you typed something, Back asks before it’s lost. With a PIN, going back from Review locks your lists, the same as Lock.',

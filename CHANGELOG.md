@@ -7,6 +7,19 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.6.0 were copied from `version.js` when this file was started.
 
+## [1.8.0] - 2026-12-31
+
+### Added
+- **Another color**, in the request form: a name, and a link if someone likes. The owner sees that it's new, and can add it to the list with `addcolor`.
+- **Print it again** on a linked phone, in My requests. It fills in the form, and asks first if something unsent is in it.
+
+### Changed
+- The owner's **Print again** is now **Print it again**. It opens the form, filled in, in place of adding the same request right away. It still goes to Queue, already approved.
+
+### Saved data
+- A request with a new color has `newColor: true`, and `colorUrl` when there is a link. `clean()` lets them in, and only a secure web address. Other requests are saved exactly as before.
+- In messages, notes and a linked friend's status they are `x` and `y`. Older versions ignore them, and show the color's name from the same place as always.
+
 ## [1.7.0] - 2026-12-31
 
 ### Added

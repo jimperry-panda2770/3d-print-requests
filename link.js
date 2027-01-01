@@ -27,11 +27,13 @@ function cut(p) { if (p.link && Data.D.link) Data.D.link.drop.push(p.link.b); p.
 // Closing a mailbox is remembered until it works, even after everything else is erased
 function shutLater(l) { if (l) put(SHUT, [...(get(SHUT) || []), { o: l.o, ot: l.ot }].slice(-5)); return finishShut(); }
 async function finishShut() { const list = (get(SHUT) || []).filter(x => okId(x?.o) && okSecret(x?.ot)); for (const x of [...list]) { try { await post({ a: 'close', o: x.o, ot: x.ot }); } catch (e) { if (e.message !== 'gone') continue; } list.splice(list.indexOf(x), 1); } put(SHUT, list.length ? list : null); return !list.length; }
-const MINE = 40, idOf = r => r.src && okId(r.src.replace(/-/g, '')) ? r.src : r.id;
+// The mailbox refuses a list of more than 40,000 scrambled characters, about 30,000 before scrambling, and then nothing would pass any more. Links to colors go along only while there's room.
+const MINE = 40, ROOM = 24000, idOf = r => r.src && okId(r.src.replace(/-/g, '')) ? r.src : r.id;
 function statusFor(p) { // only this person's own requests, newest first, with nothing about anyone else
   const D = Data.D, old = Data.plus(Data.today(), -60), l = D.reqs.filter(r => r.person === p.id && (!Data.finished(r) || (r.end || r.date) >= old)).sort((a, b) => (Data.finished(a) ? 1 : 0) - (Data.finished(b) ? 1 : 0) || (a.date < b.date ? 1 : -1)).slice(0, MINE), f = Data.outage();
-  return { v: 1, o: D.set.name, p: p.name, c: D.colors.join() === Data.COLORS.join() ? undefined : D.colors, f: f.list.length ? { t: f.total, l: f.list.slice(0, 8).map(x => [x.name, x.why, Math.round(x.from / 6e4), Math.round(x.until / 6e4)]) } : undefined,
-    l: l.map(r => ({ i: idOf(r), n: r.name, u: r.url, m: r.num || undefined, c: r.color, q: r.qty, d: r.date, s: r.status, w: r.why || undefined, r: r.left || undefined, j: ['line', 'printing', 'printed', 'picked'].map(s => Data.count(r, s)) })) };
+  const s = { v: 1, o: D.set.name, p: p.name, c: D.colors.join() === Data.COLORS.join() ? undefined : D.colors, f: f.list.length ? { t: f.total, l: f.list.slice(0, 8).map(x => [x.name, x.why, Math.round(x.from / 6e4), Math.round(x.until / 6e4)]) } : undefined,
+    l: l.map(r => ({ i: idOf(r), n: r.name, u: r.url, m: r.num || undefined, c: r.color, x: r.newColor ? 1 : undefined, q: r.qty, d: r.date, s: r.status, w: r.why || undefined, r: r.left || undefined, j: ['line', 'printing', 'printed', 'picked'].map(s => Data.count(r, s)) })) };
+  let room = ROOM - enc.encode(JSON.stringify(s)).length; l.forEach((r, i) => { const n = (r.colorUrl || '').length + 7; if (r.colorUrl && n <= room) { s.l[i].y = r.colorUrl; room -= n; } }); return s;
 }
 const mark = async t => b64(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(t)))).slice(0, 16);
 let running = null;
@@ -65,14 +67,14 @@ function readLink(text) { const m = String(text).match(/#link=([A-Za-z0-9_-]{60,
 function readStatus(o) { // the owner's app wrote this, and it is still checked field by field
   if (!o || o.v !== 1 || !Number.isFinite(o.t)) return null; const day = x => /^\d{4}-\d\d-\d\d$/.test(x) ? x : '';
   return { t: o.t, to: S(o.o, 24), me: S(o.p, 24), colors: (Array.isArray(o.c) ? o.c : []).map(c => S(c, 24)).filter(Boolean).slice(0, 40), off: o.f && typeof o.f === 'object' ? { t: whole(o.f.t, 99), l: (Array.isArray(o.f.l) ? o.f.l : []).slice(0, 8).map(x => Array.isArray(x) ? [S(x[0], 30), S(x[1], 20), whole(x[2], 1e8), whole(x[3], 1e8)] : null).filter(x => x && x[0]) } : null,
-    list: (Array.isArray(o.l) ? o.l : []).slice(0, MINE).map(r => { const u = Data.web(r?.u), id = S(r?.i, 60); if (!u || !id) return null; const j = Array.isArray(r.j) ? r.j : [], ST = ['line', 'printing', 'printed', 'picked']; return { id, name: S(r.n, 80), url: u.href, num: /^\d{1,10}$/.test(r.m) ? r.m : '', color: S(r.c, 24) || 'Any color', qty: Math.max(1, whole(r.q, 20)), date: day(r.d) || Data.today(), status: ['new', 'ok', 'no', 'cancel'].includes(r.s) ? r.s : 'new', why: S(r.w, 200), left: whole(r.r, 20), jobs: ST.map((st, i) => ({ st, n: whole(j[i], 99) })).filter(x => x.n) }; }).filter(Boolean) };
+    list: (Array.isArray(o.l) ? o.l : []).slice(0, MINE).map(r => { const u = Data.web(r?.u), id = S(r?.i, 60); if (!u || !id) return null; const j = Array.isArray(r.j) ? r.j : [], ST = ['line', 'printing', 'printed', 'picked']; return { id, name: S(r.n, 80), url: u.href, num: /^\d{1,10}$/.test(r.m) ? r.m : '', color: S(r.c, 24) || 'Any color', ...Data.extra(r.x === 1, r.y), qty: Math.max(1, whole(r.q, 20)), date: day(r.d) || Data.today(), status: ['new', 'ok', 'no', 'cancel'].includes(r.s) ? r.s : 'new', why: S(r.w, 200), left: whole(r.r, 20), jobs: ST.map((st, i) => ({ st, n: whole(j[i], 99) })).filter(x => x.n) }; }).filter(Boolean) };
 }
 let ME = null; // { b, pt, k, to, me, n: number of the last status, st: that status, out: [notes to send], sent: [requests the owner's app hasn't answered yet], at, ended }
 function load() { const x = get(KEY); if (!x || !okId(x.b) || !okSecret(x.pt) || !okSecret(x.k)) return ME = null; const st = x.st && Array.isArray(x.st.list) ? x.st : null; return ME = { b: x.b, pt: x.pt, k: x.k, to: S(x.to, 24) || 'the printer owner', me: S(x.me, 24), n: S(x.n, 20), st, out: (Array.isArray(x.out) ? x.out : []).filter(n => okId(n?.id) && n.o), sent: (Array.isArray(x.sent) ? x.sent : []).filter(r => okId(r?.id) && Data.web(r.url)), at: Number(x.at) || 0, ended: x.ended === true, stops: (Array.isArray(x.stops) ? x.stops : []).slice(-40).map(i => S(i, 60)) }; }
 const keep = () => put(KEY, ME);
 function join(l) { ME = { ...l, n: '', st: null, out: [], sent: [], at: 0, ended: false }; return keep(); }
 const myLink = () => APP.url + '#link=' + Data.pack({ v: 1, b: ME.b, t: ME.pt, k: ME.k, n: ME.to, p: ME.me });
-function askFor(r) { const n = { id: r.id, o: { k: 'ask', u: r.url, n: r.name, c: r.color, q: r.qty, t: r.note || undefined } }; ME.out.push(n); ME.sent.push({ ...r, date: Data.today() }); if (keep()) return true; ME.out.pop(); ME.sent.pop(); return false; }
+function askFor(r) { const n = { id: r.id, o: { k: 'ask', u: r.url, n: r.name, c: r.color, ...Data.wire(r), q: r.qty, t: r.note || undefined } }; ME.out.push(n); ME.sent.push({ ...r, date: Data.today() }); if (keep()) return true; ME.out.pop(); ME.sent.pop(); return false; }
 function stop(id) { if (ME.out.some(n => n.id === id)) { ME.out = ME.out.filter(n => n.id !== id); ME.sent = ME.sent.filter(r => r.id !== id); } else { ME.out.push({ id: newId(), o: { k: 'stop', i: id } }); (ME.stops ||= []).push(id); } keep(); }
 let looking = null;
 const look = () => looking ||= lookNow().finally(() => { looking = null; });
