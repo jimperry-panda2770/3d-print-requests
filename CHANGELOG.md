@@ -7,6 +7,20 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.6.0 were copied from `version.js` when this file was started.
 
+## [1.7.0] - 2026-12-31
+
+### Added
+- The phone's Back button, with `back.js`. With a PIN, going back from Review locks the lists.
+- Feedback on every screen, also before setup, on a friend's form and on a locked device. It names the screen and the look, and can include a covered picture.
+- `tests/browser/standards.spec.js`, and Help topics about feedback and the Back button.
+
+### Changed
+- The app uses the shared kit, version 2.2.3, in place of its own older one. Feedback still has no number for the phone.
+- Light or dark has the choices System, Light and Dark.
+
+### Saved data
+- No change.
+
 ## [1.6.1] - 2026-12-31
 
 ### Fixed

@@ -89,10 +89,18 @@ Backups are locked with the owner's own password (AES-GCM, with a key from 600,0
 | --- | --- | --- |
 | Whoever the friend picks | When they send the message themselves | The nickname, the model's link and name, color, copies and note |
 | The mailbox script (Google) | Only with linking | Scrambled notes, random numbers for the mailbox and the links, and their secrets |
-| The App Feedback script (Google) | When someone presses Send | Stars, kind, comment, the version and random numbers that are used once |
+| The App Feedback script (Google) | When someone presses Send, also before setup or on a friend's form | Stars, kind, comment, the version and random numbers that are used once. Which screen and look, unless that is unticked. A covered picture of the screen, only if its box is ticked |
 | The App Feedback script (Google) | When someone opens or sends Vote on ideas | To open it, only the app's name. To vote, the thumbs and a random number that is used only for votes |
 
 The tests check each of these. A new address needs Jim's approval, and goes in both `hosts` in `scripts/app-facts.js` and the policy in `index.html`. `privacy.html` and Help have to say so too.
+
+### The picture for feedback
+
+Everything is covered unless it's marked `data-safe`. In `app.js`, `FIXED` lists the headings and buttons that never change. A button or heading that isn't in it is covered, so a new one is safe by default. **Never add anything a person typed.** The recovery code is marked `data-private`. `tests/browser/standards.spec.js` opens every screen with made-up names, prints and printers, and fails if one is painted. `APP.context` uses the same list to name a screen.
+
+## The phone's Back button
+
+`depth()` says how deep a screen is, and `goBack()` goes one step back: from another tab to Review, and with a PIN from there to the shared screen, which locks the lists. On a linked phone, My requests is the first screen. A friend's form has nothing behind it. The first screen needs a second press. The kit closes pop-ups, and asks before something typed is lost. PIN forms are marked `data-saved`, so it doesn't ask there. Requests, forms and private links open the app through the address, so `fromLink()` keeps the place in the history when it cleans the address.
 
 ## Offline use and updates
 
@@ -102,7 +110,7 @@ Any change to a file people download needs a higher version. Otherwise it never 
 
 ## How it differs from the template
 
-- **It still has its older `kit.js` and `kit.css`.** `olderKit` in `scripts/app-facts.js` says so, and `npm run check:kit` allows it. `working.js`, `vote.js` and their styles are already the shared ones, and are compared.
-- Its kit was changed so feedback has no number for the phone, and read aloud uses only voices on the device. A move to the shared kit has to keep both.
+- It uses the shared kit since version 1.7.0. `lastingNumber: false` in `version.js` keeps feedback without a number for the phone.
+- It has its own Appearance screen and `theme.js`, so `version.js` has no `looks`.
 - Its own saving code, in `data.js`, and no `saves.js`.
 - `qr.svg` has to be made again if the app's address ever changes.

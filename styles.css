@@ -92,3 +92,7 @@ ol.steps2 { margin: 0; padding: 0; list-style: none; } #ksheet label.field:has(i
 .sync { justify-content: space-between; align-items: center; } .sync p { margin: 0; flex: 1; } h2.t { font-size: 1.05rem; margin: 0; overflow-wrap: anywhere; } nav.tabs.two { grid-template-columns: 1fr 1fr; }
 .stack { display: grid; gap: .6rem; justify-items: start; } h3.t { font-size: 1.05rem; margin: 0 0 .2rem; overflow-wrap: anywhere; } #ksheet .list + .btn { margin-top: .8rem; }
 .ln .place { flex: none; align-self: flex-start; min-width: 2.75rem; width: auto; min-height: 2.75rem; padding: .2rem .5rem; font-size: 1.1rem; font-weight: 750; } .place.one { display: grid; place-items: center; border: 2px solid var(--edge); border-radius: 12px; }
+#ksheet .looks .sw-fantastic i { background: linear-gradient(90deg, #fff 0 9.09%, #ffafc8 0 18.18%, #74d7ee 0 27.27%, #613915 0 36.36%, #000 0 45.45%, #e40303 0 54.54%, #ff8c00 0 63.63%, #ffed00 0 72.72%, #008026 0 81.81%, #004dff 0 90.9%, #750787 0); }
+/* Messages sit above the buttons at the bottom */
+html #ktoast, html #backnote { bottom: calc(var(--nav, 0px) + 1rem + env(safe-area-inset-bottom)); }
+@media (max-width: 360px) { html[data-text=xxl] #kfeed .seg label { padding-inline: 0; font-size: .74em; } html[data-text=xxl] #kfeed .foot .btn { padding-inline: 0; font-size: .85em; } html:root[data-text=xxl] #ksheet .seg.vtabs label { padding-inline: 0; font-size: 4.6vw; } }

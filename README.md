@@ -34,7 +34,8 @@ Nothing has to be built. How it works is in [docs/how-it-works.md](docs/how-it-w
 | `data.js` | What is saved, reading links and requests, following a print, the PIN check, backups, deleting and clearing |
 | `art.js` | The printer drawing |
 | `qrcode.js` | QR Code Generator by Kazuhiko Arase, MIT License |
-| `kit.js`, `kit.css` | Parts shared with our other apps. Feedback carries no ID, and read aloud uses only voices on the device |
+| `kit.js`, `kit.css` | The shared kit, the same in every app. Never edited here |
+| `back.js`, `snapshot.js` and `back.css` | Also the shared kit: the phone's Back button, and the covered picture for feedback |
 | `working.js`, `working.css` | The message while something is being saved or sent. The same in every app |
 | `vote.js`, `vote.css` | Vote on ideas. The list comes from the App Feedback script. The same in every app that has it |
 | `theme.js`, `styles.css` | Colors, text sizes and layout |
@@ -46,6 +47,7 @@ Nothing has to be built. How it works is in [docs/how-it-works.md](docs/how-it-w
 ## Rules to keep
 
 - Nothing people type may be sent anywhere by the app itself, except scrambled notes between linked phones. The security policy in `index.html` allows only this site and the feedback address.
+- Feedback carries no number for the phone, and its picture covers everything a person typed.
 - Treat every pasted request as untrusted. `readRequests()` and `clean()` in `data.js` check everything.
 - A new version must read requests and saved data made by an older one.
 - Never put real names or requests in this repository.
