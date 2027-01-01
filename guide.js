@@ -1,5 +1,5 @@
 'use strict';
-/* The Print Manager guide: how to queue a print in Bambu Handy. Everything here is the app's own fixed words and drawings.
+/* The Print guide: how to queue a print in Bambu Handy. Everything here is the app's own fixed words and drawings.
    The drawings are our own, not copies of Bambu Handy's screens. Nothing a person typed goes here, because a picture for
    feedback shows all of it. When the screens are checked again, change the date. */
 self.GUIDE = (() => {
