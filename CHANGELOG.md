@@ -7,6 +7,11 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.6.0 were copied from `version.js` when this file was started.
 
+## [1.9.2] - 2027-01-01
+
+### Fixed
+- With read aloud showing, the guide's X wrapped to a second line. The guide is renamed Print guide, and its title and top buttons are kept on one line at every width and text size, with a test that gives the browser a voice.
+
 ## [1.9.1] - 2027-01-01
 
 ### Changed
