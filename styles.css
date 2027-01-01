@@ -74,6 +74,9 @@ html:is([data-text=xl], [data-text=xxl]) header.top button { min-width: 44px; he
 @media (max-width: 360px) { .ln { flex-wrap: wrap; } .ln > div { flex: 1 1 7rem; } html[data-text=xxl] nav.tabs button { padding: .15rem 0; font-size: .53rem; } html[data-text=xxl] #ksheet .looks label, html[data-text=xxl] #ksheet .seg label { padding-inline: 0; font-size: .82em; } #ksheet div.seg { display: grid; grid-template-columns: 1fr 1fr; } #ksheet div.seg label, #ksheet div.seg label + label { border: 2px solid var(--e); } }
 /* A button that needs more than one line grows with its words */
 #ksheet .body { grid-auto-rows: max-content; } .tag { max-width: 100%; }
+/* The Print Manager guide. One height, so the buttons under it don't move. */
+.gbox { height: 46dvh; overflow-y: auto; display: grid; gap: .6rem; align-content: start; } .gpart { padding: .5rem .7rem; border: 3px solid var(--acc); border-radius: 14px; font-size: 1.35rem; text-align: center; }
+.gart { display: block; width: 100%; max-width: 22rem; height: auto; margin: .6rem auto 0; } .gnav { display: flex; align-items: center; gap: .5rem; } .gnav .btn { flex: 0 0 30%; } .gnav p { flex: 1; text-align: center; }
 #ksheet input[type=file] { width: 100%; min-height: 2.75rem; } #ksheet input[type=file]::file-selector-button { min-height: 2.75rem; padding: 0 .9rem; margin-right: .7rem; border: 2px solid var(--edge); border-radius: 12px; background: var(--paper); color: var(--ink); font: inherit; font-weight: 700; }
 
 /* The printer drawing */

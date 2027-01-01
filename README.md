@@ -35,6 +35,7 @@ Nothing has to be built. How it works is in [docs/how-it-works.md](docs/how-it-w
 | `link.js` | Linking: private links, scrambling, and passing notes through the mailbox |
 | `data.js` | What is saved, reading links and requests, following a print, the PIN check, backups, deleting and clearing |
 | `art.js` | The printer drawing |
+| `guide.js` | The Print Manager guide: its words and our own drawings of Bambu Handy, with the date checked |
 | `qrcode.js` | QR Code Generator by Kazuhiko Arase, MIT License |
 | `kit.js`, `kit.css` | The shared kit, the same in every app. Never edited here |
 | `back.js`, `snapshot.js` and `back.css` | Also the shared kit: the phone's Back button, and the covered picture for feedback |
