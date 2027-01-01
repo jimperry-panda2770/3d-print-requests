@@ -7,6 +7,11 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.6.0 were copied from `version.js` when this file was started.
 
+## [1.9.1] - 2027-01-01
+
+### Changed
+- The Print Manager guide fills the screen's height and only the step scrolls. Close and See all moved to the top bar as icons, and the intro shows on the first step.
+
 ## [1.9.0] - 2027-01-01
 
 ### Added
