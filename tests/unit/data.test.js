@@ -32,3 +32,26 @@ test('a PIN is only kept scrambled, and wrong tries are counted', async () => {
   for (let i = 1; i < 5; i++) assert.equal(await X.tryIt(who, who.pin, '000000'), 'no'); assert.equal(await X.tryIt(who, who.pin, '000000'), 'wait'); assert.equal(await X.tryIt(who, who.pin, PIN), 'wait'); who.until = 0; assert.equal(await X.tryIt(who, who.pin, PIN), 'yes'); assert.equal(who.tries, 0);
 });
 test('new PINs and backups use many rounds, so guessing takes long', async () => { const X = open(owner({ owner: PINNED })); assert.ok((await X.lock(PIN)).iter >= 300000); const f = JSON.parse(await X.seal('made-up password')); assert.ok(f.iter >= 600000); assert.equal((await X.unseal(JSON.stringify(f), 'made-up password')).owner, null); await assert.rejects(X.unseal(JSON.stringify(f), 'another password'), /password/); });
+
+/* ---------- A color that isn't on the list (1.8.0) ---------- */
+const SHOP = 'https://shop.example.com/silk?color=copper', only = (o, ...k) => Object.fromEntries(k.filter(x => x in o).map(x => [x, o[x]])), color = r => only(plain(r), 'color', 'newColor', 'colorUrl');
+test('a new color and its link are kept, and a request without one is saved as before', () => {
+  const X = open(), a = X.add(X.readRequests(message({ c: 'Silk copper', x: 1, y: SHOP })).good[0]), b = X.add(X.readRequests(message()).good[0]); assert.deepEqual(color(a), { color: 'Silk copper', newColor: true, colorUrl: SHOP }); assert.deepEqual(color(b), { color: 'Green' });
+  assert.deepEqual(Object.keys(plain(b)).sort(), Object.keys(owner().reqs[0]).sort(), 'the same parts as in 1.7.0'); const again = open(plain(X.D)).D; assert.deepEqual(plain(again), plain(X.D), 'nothing is lost the next time it opens');
+  assert.deepEqual(color(X.readNote({ k: 'ask', u: a.url, n: 'Frog', c: 'Silk copper', x: 1, y: SHOP, q: 1 }, 'n')), color(a), 'the same in a note from a linked phone');
+});
+test('a link to a color that isn’t safe is left out, and the request still arrives', () => {
+  for (const y of ['javascript:alert(1)', 'data:text/html,x', 'http://x', 'https://a:b@example.com/', 'https://localhost/', 7, {}, null, `https://example.com/${'x'.repeat(600)}`, `https://example.com/${'é'.repeat(200)}`]) { const { good, bad } = open().readRequests(message({ c: 'Teal', x: 1, y })); assert.equal(bad, 0); assert.deepEqual(color(good[0]), { color: 'Teal', newColor: true }, String(y)); }
+  for (const x of [true, '1', 0, 2, null, undefined]) assert.deepEqual(color(open().readRequests(message({ x, y: SHOP })).good[0]), { color: 'Green' }, `x: ${x}`);
+  for (const bad of [{ newColor: 1 }, { newColor: 'yes', colorUrl: SHOP }, { colorUrl: SHOP }]) assert.deepEqual(color(open(owner({ reqs: [{ ...owner().reqs[0], ...bad }] })).D.reqs[0]), { color: 'As shown' }); assert.deepEqual(color(open(owner({ reqs: [{ ...owner().reqs[0], newColor: true, colorUrl: 'javascript:1' }] })).D.reqs[0]), { color: 'As shown', newColor: true });
+});
+test('the link in a message holds the new color, and an ordinary request looks as it did', () => {
+  const X = open(), r = { ...X.reqOf('r1'), person: 'Reed', color: 'Teal' }, read = l => JSON.parse(Buffer.from(l.split('#r=')[1], 'base64url')); assert.deepEqual(Object.keys(read(X.reqLink(r))).sort(), ['c', 'i', 'n', 'p', 'q', 't', 'u', 'v']); const n = read(X.reqLink({ ...r, newColor: true, colorUrl: SHOP })); assert.deepEqual([n.c, n.x, n.y], ['Teal', 1, SHOP]);
+});
+test('links to colors are understood however they are pasted', () => { const X = open(); for (const [t, u] of [[SHOP, SHOP], [`Look: ${SHOP}.`, SHOP], ['shop.example.com/teal', 'https://shop.example.com/teal'], ['teal', ''], ['a nice teal. Like the sea', ''], ['', ''], ['javascript:alert(1)', '']]) assert.equal(X.colorLink(t), u, t); });
+test('a friend’s list stays small enough for the mailbox, however long the links to colors are', () => {
+  const box = load('version.js', 'data.js', 'link.js'), { Data, Link } = box, reqs = n => Array.from({ length: n }, (_, i) => ask(`q${i}`, 'p1', 'A name of some length', '11111', { color: 'Silk copper', newColor: true, colorUrl: `https://example.com/${i}/${'x'.repeat(470)}` }));
+  const say = n => { Data.D = Data.clean(owner({ reqs: reqs(n) })); const s = plain(Link.statusFor(Data.D.people[0])); return [s, Math.ceil((Buffer.byteLength(JSON.stringify({ ...s, t: Date.now() })) + 28) * 4 / 3)]; };
+  const [few] = say(3); assert.equal(few.l.filter(r => r.y).length, 3); const [many, size] = say(40); assert.equal(many.l.length, 40); assert.ok(many.l.every(r => r.x === 1 && r.c === 'Silk copper')); assert.ok(many.l.some(r => r.y) && many.l.some(r => !r.y)); assert.ok(size < 40000, `${size} characters`);
+  assert.deepEqual(color(Link.readStatus({ ...few, t: 1 }).list[0]), { color: 'Silk copper', newColor: true, colorUrl: few.l[0].y }); Data.D = Data.clean(owner()); assert.ok(plain(Link.statusFor(Data.D.people[0])).l.every(r => !('x' in r) && !('y' in r)), 'nothing new without a new color');
+});

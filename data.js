@@ -27,6 +27,12 @@ function model(text) {
   if (h === 'thingiverse.com' && (m = p.match(/\/thing:(\d+)/))) return { url: 'https://www.thingiverse.com/thing:' + m[1], num: m[1], name: '' };
   const last = p.split('/').filter(Boolean).pop() || '', num = (last.match(/(?:^|[-_])(\d{4,10})(?=$|[-_])/) || [])[1] || ''; return { url: u.href, num, name: /[a-z]{3}/i.test(last) ? nice(last.replace(/(?:^|[-_])\d{4,10}(?=$|[-_])/, '')) : '' };
 }
+// A color that isn't on the owner's list: its name is in color like any other, so older versions show it too. These two go along only when they're needed.
+// In messages and notes they are x and y. An older version leaves them out.
+const colorAt = url => web(web(url)?.href)?.href || ''; // checked again as it will be kept, because accented letters get longer
+const extra = (isNew, url) => isNew === true ? { newColor: true, ...(colorAt(url) ? { colorUrl: colorAt(url) } : {}) } : {}, wire = r => r.newColor ? { x: 1, y: r.colorUrl } : {};
+// A link to a color, inside any text or without the https in front. Gives the address, or an empty one
+const colorLink = text => { const t = String(text || ''), m = t.match(/https?:\/\/[^\s<>"']+/i) || t.match(/(?:^|\s)((?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s<>"']*)?)/i); return m ? colorAt((m[1] ? 'https://' + m[1] : m[0]).replace(/[).,;!?]+$/, '')) : ''; };
 const sameKey = r => r.num ? site(r.url) + '#' + r.num : r.url.replace(/[?#].*$/, '').replace(/\/$/, '').toLowerCase();
 // The random address and secrets that linking uses
 const HEX = x => typeof x === 'string' && /^[0-9a-f]{32}$/.test(x), SEC = x => typeof x === 'string' && /^[A-Za-z0-9_-]{43}$/.test(x);
@@ -44,7 +50,7 @@ function clean(d) {
   o.people = L(d.people).map(p => ({ id: okId(p?.id), name: S(p?.name, 24), link: o.link && p?.link && HEX(p.link.b) && SEC(p.link.pt) && SEC(p.link.k) ? { b: p.link.b, pt: p.link.pt, k: p.link.k, seen: D8(p.link.seen), said: S(p.link.said, 20), ended: p.link.ended === true, left: p.link.left === true } : null })).filter(p => p.id && p.name);
   o.printers = L(d.printers).map(p => ({ id: okId(p?.id), name: S(p?.name, 30), colors: Math.max(1, I(p?.colors, 32)), max: Math.max(1, I(p?.max, MAX)), off: offClean(p?.off) })).filter(p => p.id && p.name);
   o.colors = [...new Set(L(d.colors).map(c => S(c, 24)).filter(Boolean))].slice(0, 40); if (!o.colors.length) o.colors = [...COLORS];
-  o.reqs = L(d.reqs).map(r => ({ id: okId(r?.id), src: okId(r?.src), person: okId(r?.person), url: web(r?.url)?.href || '', num: /^\d{1,10}$/.test(r?.num) ? r.num : '', name: S(r?.name, 80), color: S(r?.color, 24) || 'Any color', qty: Math.min(MAX, Math.max(1, I(r?.qty))), note: S(r?.note, 200), date: D8(r?.date), end: D8(r?.end), status: one(r?.status, ['new', 'ok', 'no', 'cancel'], 'new'), why: S(r?.why, 200), left: I(r?.left, MAX),
+  o.reqs = L(d.reqs).map(r => ({ id: okId(r?.id), src: okId(r?.src), person: okId(r?.person), url: web(r?.url)?.href || '', num: /^\d{1,10}$/.test(r?.num) ? r.num : '', name: S(r?.name, 80), color: S(r?.color, 24) || 'Any color', ...extra(r?.newColor, r?.colorUrl), qty: Math.min(MAX, Math.max(1, I(r?.qty))), note: S(r?.note, 200), date: D8(r?.date), end: D8(r?.end), status: one(r?.status, ['new', 'ok', 'no', 'cancel'], 'new'), why: S(r?.why, 200), left: I(r?.left, MAX),
     jobs: L(r?.jobs).map(j => ({ id: okId(j?.id), printer: okId(j?.printer), n: I(j?.n, MAX), st: one(j?.st, JOB, 'line'), order: N(j?.order), at: D8(j?.at), since: N(j?.since), est: I(j?.est, 10080), ask: N(j?.ask) })).filter(j => j.id && j.n) })).filter(r => r.id && r.url && r.date && o.people.some(p => p.id === r.person));
   for (const r of o.reqs) for (const j of [...r.jobs]) if ((j.st === 'line' || j.st === 'printing') && !o.printers.some(p => p.id === j.printer)) { r.left += j.n; r.jobs = r.jobs.filter(x => x !== j); }
   return o;
@@ -93,27 +99,28 @@ function readOff(o) {
   return { total: Math.max(list.length, I(o.t, 99)), asOf, list };
 }
 const readAsk = s => { const o = unpack(s); return o && o.v === 1 ? { name: S(o.n, 24), colors: L(o.c).map(c => S(c, 24)).filter(Boolean).slice(0, 40), off: readOff(o.o) } : { name: '', colors: [], off: readOff() }; };
-const reqLink = r => APP.url + '#r=' + pack({ v: 1, i: r.id, p: r.person, u: r.url, n: r.name, c: r.color, q: r.qty, t: r.note || undefined });
+const reqLink = r => APP.url + '#r=' + pack({ v: 1, i: r.id, p: r.person, u: r.url, n: r.name, c: r.color, ...wire(r), q: r.qty, t: r.note || undefined });
 // Finds every request in some pasted text. Anything that doesn't check out is counted as bad and left out
 function readRequests(text) {
   const out = { good: [], bad: 0 }; for (const m of String(text).slice(0, 60000).matchAll(/#r=([A-Za-z0-9_-]{10,4000})/g)) {
-    const o = unpack(m[1]), u = web(o?.u), mo = u && model(u.href), r = o && o.v === 1 && mo ? { id: okId(o.i), person: S(o.p, 24), url: mo.url, num: mo.num, name: S(o.n, 80) || mo.name, color: S(o.c, 24) || 'Any color', qty: o.q, note: S(o.t, 200) } : null;
+    const o = unpack(m[1]), u = web(o?.u), mo = u && model(u.href), r = o && o.v === 1 && mo ? { id: okId(o.i), person: S(o.p, 24), url: mo.url, num: mo.num, name: S(o.n, 80) || mo.name, color: S(o.c, 24) || 'Any color', ...extra(o.x === 1, o.y), qty: o.q, note: S(o.t, 200) } : null;
     if (!r || r.id.length < 16 || !r.person || !Number.isInteger(r.qty) || r.qty < 1 || r.qty > MAX) out.bad++; else if (!out.good.some(x => x.id === r.id)) out.good.push(r);
   } return out;
 }
 
 // A request that came through a private link. It gets the same checks as a pasted one
-function readNote(o, i) { const u = web(o?.u), m = u && model(u.href); return m && Number.isInteger(o.q) && o.q >= 1 && o.q <= MAX ? { id: i, url: m.url, num: m.num, name: S(o.n, 80) || m.name, color: S(o.c, 24) || 'Any color', qty: o.q, note: S(o.t, 200) } : null; }
+function readNote(o, i) { const u = web(o?.u), m = u && model(u.href); return m && Number.isInteger(o.q) && o.q >= 1 && o.q <= MAX ? { id: i, url: m.url, num: m.num, name: S(o.n, 80) || m.name, color: S(o.c, 24) || 'Any color', ...extra(o.x === 1, o.y), qty: o.q, note: S(o.t, 200) } : null; }
 
 /* ---------- Following a print ---------- */
 const personOf = x => D.people.find(p => p.id === x), printerOf = x => D.printers.find(p => p.id === x), reqOf = x => D.reqs.find(r => r.id === x);
 const jobOf = x => { for (const r of D.reqs) { const j = r.jobs.find(j => j.id === x); if (j) return [r, j]; } return [null, null]; };
 const personNamed = name => { let p = D.people.find(p => p.name.toLowerCase() === name.toLowerCase()); if (!p) D.people.push(p = { id: id(), name, link: null }); return p; };
 const add = (r, src = '') => src && D.reqs.some(x => x.src === src) ? null : addFor(personNamed(r.person), r, src);
-function addFor(p, r, src = '') { if (src && D.reqs.some(x => x.src === src)) return null; const n = { id: id(), src, person: p.id, url: r.url, num: r.num, name: r.name, color: r.color, qty: r.qty, note: r.note, date: today(), end: '', status: 'new', why: '', left: 0, jobs: [] }; D.reqs.push(n); return n; }
+function addFor(p, r, src = '') { if (src && D.reqs.some(x => x.src === src)) return null; const n = { id: id(), src, person: p.id, url: r.url, num: r.num, name: r.name, color: r.color, ...extra(r.newColor, r.colorUrl), qty: r.qty, note: r.note, date: today(), end: '', status: 'new', why: '', left: 0, jobs: [] }; D.reqs.push(n); return n; }
 const approve = r => { r.status = 'ok'; r.left = r.qty; r.why = ''; r.end = ''; };
 const decline = (r, why) => { r.status = 'no'; r.why = why; r.left = 0; r.end = today(); };
-const again = r => { const n = { ...r, id: id(), src: '', date: today(), end: '', status: 'ok', why: '', left: r.qty, jobs: [] }; D.reqs.push(n); return n; };
+// Is this color on the owner's list? Capital letters don't matter
+const listed = c => D.colors.some(x => x.toLowerCase() === c.toLowerCase());
 const count = (r, ...st) => r.jobs.filter(j => st.includes(j.st)).reduce((a, j) => a + j.n, 0), finished = r => r.status === 'no' || r.status === 'cancel' || r.status === 'ok' && !r.left && r.jobs.every(j => j.st === 'picked');
 const settle = r => { r.end = finished(r) ? today() : ''; };
 const line = p => D.reqs.flatMap(r => r.jobs.filter(j => j.printer === p && (j.st === 'line' || j.st === 'printing')).map(j => [r, j])).sort((a, b) => (a[1].st === 'printing' ? 0 : 1) - (b[1].st === 'printing' ? 0 : 1) || a[1].order - b[1].order);
@@ -134,5 +141,5 @@ function dropPrinter(x) { for (const r of D.reqs) for (const j of [...r.jobs]) i
 // Finished requests go after the time the owner chose. Anything still in progress never does
 function tidy() { let back = 0; for (const r of D.reqs) for (const j of r.jobs) if (j.st === 'printing' && (!j.since || j.since > Date.now())) { j.since = Date.now(); back = 1; } /* started before the app kept the time */ for (const p of D.printers) if (p.off && !offOf(p)) { p.off = null; back = 1; } if (back) save(); const cut = monthsBack(D.set.keep), n = D.reqs.length; D.reqs = D.reqs.filter(r => !(finished(r) && (r.end || r.date) < cut)); const gone = n - D.reqs.length; if (gone) save(); return gone; }
 
-self.Data = { dayOf: t => iso(new Date(t)), WHY, offOf, outage, get D() { return D; }, set D(x) { D = x; }, COLORS, MAX, fresh, clean, load, save, eraseAll, lock, fits, tryIt, waitLeft, newRecovery, plainCode, seal, unseal, id, today, plus, gap, at, web, site, model, askLink, readAsk, reqLink, readRequests, personOf, printerOf, reqOf, jobOf, add, addFor, readNote, readOff, pack, unpack, text: S, approve, decline, again, count, finished, line, assign, off, shift, put, start, dueAt, late, printed, pickUp, cancel, before, dropPerson, dropPrinter, tidy };
+self.Data = { dayOf: t => iso(new Date(t)), WHY, offOf, outage, get D() { return D; }, set D(x) { D = x; }, COLORS, MAX, fresh, clean, load, save, eraseAll, lock, fits, tryIt, waitLeft, newRecovery, plainCode, seal, unseal, id, today, plus, gap, at, web, site, model, askLink, readAsk, reqLink, readRequests, personOf, printerOf, reqOf, jobOf, add, addFor, readNote, readOff, pack, unpack, text: S, approve, decline, extra, wire, colorLink, listed, count, finished, line, assign, off, shift, put, start, dueAt, late, printed, pickUp, cancel, before, dropPerson, dropPrinter, tidy };
 }

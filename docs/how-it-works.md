@@ -39,6 +39,7 @@ All our apps share one web address and one storage area, so the beginning of eac
 - `link` is the owner's mailbox. Each person's own link is in `people[].link`.
 - `reqs` are requests. `status` is `new`, `ok`, `no` or `cancel`. `src` is the number the request got on the friend's phone, so it is never added twice.
 - **Copies:** `left` are approved copies without a printer. `jobs` are the rest, each `line`, `printing`, `printed` or `picked`. Together they are what was asked for.
+- `newColor` is `true` on a request for a color that wasn't on the owner's list, and `colorUrl` is the link to it. **Both are left out when they aren't needed,** so most requests look as they did before 1.8.0. In messages and notes they are `x` and `y`.
 - `printers[].off` says why a printer can't be used, from when and until when.
 
 ### Changing it is high risk
@@ -75,6 +76,8 @@ The owner's phone and a friend's phone pass notes through a small online mailbox
 
 A note is deleted online only after the owner's phone saved it. A friend's request keeps its number, so sending it again after a lost signal never adds it twice. A friend can cancel only their own request, and only until it prints.
 
+The mailbox takes at most 6,000 scrambled characters for a note and 40,000 for a friend's list. `statusFor()` leaves links to colors out when a list gets close to that.
+
 `tests/browser/mailbox.js` is a pretend mailbox that follows the same rules. If the real script ever changes, change it too.
 
 ## The PIN
@@ -87,7 +90,7 @@ Backups are locked with the owner's own password (AES-GCM, with a key from 600,0
 
 | To | When | What is sent |
 | --- | --- | --- |
-| Whoever the friend picks | When they send the message themselves | The nickname, the model's link and name, color, copies and note |
+| Whoever the friend picks | When they send the message themselves | The nickname, the model's link and name, color, copies and note. For a color that isn't on the list, a link to it, if they add one |
 | The mailbox script (Google) | Only with linking | Scrambled notes, random numbers for the mailbox and the links, and their secrets |
 | The App Feedback script (Google) | When someone presses Send, also before setup or on a friend's form | Stars, kind, comment, the version and random numbers that are used once. Which screen and look, unless that is unticked. A covered picture of the screen, only if its box is ticked |
 | The App Feedback script (Google) | When someone opens or sends Vote on ideas | To open it, only the app's name. To vote, the thumbs and a random number that is used only for votes |
