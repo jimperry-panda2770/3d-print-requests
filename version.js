@@ -3,17 +3,31 @@
 self.APP = {
   id: '3d-print-requests',
   name: '3D Print Requests',
-  version: '1.6.1',
+  version: '1.7.0',
   url: 'https://jimperry-panda2770.github.io/3d-print-requests/',
   // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
   // Where scrambled notes pass between linked phones. Blank turns linking off.
   mailbox: 'https://script.google.com/macros/s/AKfycbzVwcgQ23E94UyZXsANjHFWDeiXTyDt3fTy5DHJdEBGmv1v3ZNAMCg44ZUp_gJOIC1_/exec',
   careful: 'Please leave out people\u2019s names.',
+  // Feedback has no number for the phone. Each message gets its own, used once.
+  lastingNumber: false,
+  qr: 'qr.svg',
+  // Pieces that read aloud reads as one.
+  readParts: '.card',
   invite: 'Have a 3D printer? 3D Print Requests keeps track of what family and friends ask for. No sign-up, no ads.',
   more: 'https://jimperry-panda2770.github.io/app-list/',
   thanks: 'With thanks to the designers who share their models online. This app isn\u2019t connected with MakerWorld, Bambu Lab, Printables, Thingiverse or any other model site. QR codes are drawn with QR Code Generator by Kazuhiko Arase. Read aloud icon by Microsoft, from Fluent System Icons.',
   notes: [
+    { version: '1.7.0', date: 'December 31, 2026', main: 'Your phone’s Back button works, and Feedback is on every screen.', items: [
+      'Your phone’s Back button closes what’s open or goes back a screen. On the first screen, press it twice to leave the app.',
+      'If you typed something, Back asks before it’s lost. With a PIN, going back from Review locks your lists, the same as Lock.',
+      'Feedback is on every screen, also during setup, on a form you were sent and when linking a phone. You can send another without starting over.',
+      'Feedback can include a picture of the screen. It goes only if you tick its box, and tapping it shows all of it first. Nicknames, prints and links are covered.',
+      'Feedback can say which screen and look you were using. You see it first, and can untick it.',
+      'Light or dark now has the choices System, Light and Dark. System matches your phone, as before.',
+      'Tap a short message to close it, or have it read aloud.'
+    ] },
     { version: '1.6.1', date: 'December 31, 2026', main: 'Damaged lists stay safe, and large words fit.', items: [
       'If your saved lists are ever damaged, they stay on this device until you choose what to do, even after you leave the app and come back.',
       'If only your PIN is damaged, the app stays closed. Your recovery code lets you in, and everything you saved is still there.',

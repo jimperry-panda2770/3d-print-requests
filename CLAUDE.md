@@ -41,7 +41,7 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 4. A linked friend sees only their own requests. `statusFor()` decides what they get.
 5. With a PIN, every action of the owner's checks `owner()` itself, not only its button. Add a new one to the test for it in `tests/browser/data.spec.js`.
 6. **The mailbox's script is private and isn't in this repository.** Never add it, never ask the real one for anything while testing, and never deploy it without Jim's yes for that exact change. `docs/how-it-works.md` says what the app expects from it.
-7. Feedback carries no number for the phone. Each message gets its own random numbers, used once. Votes have a random number of their own, used for nothing else.
+7. Feedback carries no number for the phone. Each message gets its own random numbers, used once (`lastingNumber: false`). Its picture starts unticked and covers everything that isn't in `FIXED` in `app.js`. Never add anything a person typed there, and add new screens to `tests/browser/standards.spec.js`. `APP.context` names only fixed screens. Votes have a random number of their own, used for nothing else.
 8. PINs, codes and passwords are never kept, only a scrambled check. A backup is locked with a password, and never holds the PIN. Don't lower the number of rounds in `data.js`.
 9. Read aloud uses only voices on the device, because others send the words away.
 10. Show anything people type with `textContent`, or pass it through `esc()` from the kit. Requests, forms, private links, backups and answers from the mailbox all come from outside: check every part before using it. Add every new screen that shows such words to `tests/browser/injection.spec.js`.
@@ -63,19 +63,18 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - With a PIN, the lists lock after 2 minutes, when the app is left, and after every reload. Others can still ask for a print.
 - Help with the version at the top and a search box, and a walkthrough for the owner and one for a linked friend.
 - "Update ready: X to Y" with Update now, What's new and Later. It waits while something is open. Nothing installs without a yes while the app is open.
-- Feedback: 1 to 5 stars, then Idea, Problem, Question or Comment.
+- Feedback for everyone, on every screen, also during setup and on a friend's form: 1 to 5 stars on one row, then Idea, Problem, Question or Comment.
+- The phone's Back button closes what's open, asks before something typed is lost, and goes to the first screen. With a PIN, going back from Review locks. It needs a second press to leave.
 - **Vote on ideas**, under More.
 - **About this app** credits Jim Perry, then Claude, then outside sources. It never says where information is stored.
-- Six themes, always including Fantastic, light and dark, four text sizes, high contrast and read aloud. **The colors for a request's progress never change,** and each has its own icon. The read aloud icon is the letter A with sound waves, never a speaker.
+- Six themes, always including Fantastic, light and dark (called System, Light and Dark), four text sizes, high contrast and read aloud. **The colors for a request's progress never change,** and each has its own icon. The read aloud icon is the letter A with sound waves, never a speaker.
 - `Working` covers the screen while something is being saved or sent, then says how it ended.
 - A privacy page, locked backups, and a reminder to make one.
 - The app asks only for a nickname. Forms remind people to leave out addresses and phone numbers, and that a child should ask a parent.
 - A share button with a QR code, and **More of our apps**.
 
 ## The shared parts
-**`kit.js` and `kit.css` are this app's own older kit,** changed so that feedback carries no number for the phone. The app hasn't moved to PWA-Template's shared kit yet. That move is separate work with its own approval, and has to keep that promise. Until then `olderKit` in `scripts/app-facts.js` says so. Take it out in the pull request that moves the app. Don't copy parts of the new kit in one at a time.
-
-**Never edit `working.js`, `working.css`, `vote.js` or `vote.css` inside the app.** They are the same in every app. `npm run check:kit` fails when a copy was changed.
+**Never edit a kit file inside the app,** not even one line: `kit.js`, `kit.css`, `working.js`, `working.css`, `back.js`, `back.css`, `vote.js`, `vote.css` and `snapshot.js`. Put the difference in `APP` settings in `version.js`, or in the app's own files. If nothing fits, stop and tell Jim: the kit needs a new setting in PWA-Template first. `npm run check:kit` fails when a copy was changed.
 
 ## Pull requests
 Fill in every part of `.github/PULL_REQUEST_TEMPLATE.md`: purpose, changes, files, tests really run, saved information, security, limits, publishing and what to try by hand.
@@ -88,9 +87,8 @@ Fill in every part of `.github/PULL_REQUEST_TEMPLATE.md`: purpose, changes, file
 | `data.js` | What is saved, reading links and requests, following a print, PIN checks, backups, clearing |
 | `art.js` | The printer drawing |
 | `qrcode.js` | Other people's code. Never edit it |
-| `kit.js`, `kit.css` | The older kit: help, feedback, updates, sharing, read aloud |
 | `theme.js`, `styles.css` | Colors, text sizes and layout |
-| `working.js`, `working.css`, `vote.js`, `vote.css` | Shared with our other apps |
+| `kit.js`, `kit.css`, `working.js`, `working.css`, `back.js`, `back.css`, `snapshot.js`, `vote.js`, `vote.css` | The shared kit, the same in every app. **Never edit it here** |
 | `version.js`, `CHANGELOG.md` | Version and notes |
 | `privacy.html` | The privacy page |
 | `sw.js` | Offline use and updates. Change it only with great care |
