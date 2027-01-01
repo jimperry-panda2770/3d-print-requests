@@ -3,7 +3,7 @@
 self.APP = {
   id: '3d-print-requests',
   name: '3D Print Requests',
-  version: '1.8.0',
+  version: '1.9.0',
   url: 'https://jimperry-panda2770.github.io/3d-print-requests/',
   // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -19,6 +19,11 @@ self.APP = {
   more: 'https://jimperry-panda2770.github.io/app-list/',
   thanks: 'With thanks to the designers who share their models online. This app isn\u2019t connected with MakerWorld, Bambu Lab, Printables, Thingiverse or any other model site. QR codes are drawn with QR Code Generator by Kazuhiko Arase. Read aloud icon by Microsoft, from Fluent System Icons.',
   notes: [
+    { version: '1.9.0', date: 'January 1, 2027', main: 'A picture guide shows how to queue a print in Bambu Handy.', items: [
+      'Print Manager guide is for whoever starts the prints. It shows each screen as a drawing, with numbers on what to tap.',
+      'Open it from Help, or from a request with How to queue a print.',
+      'It covers adding a model, starting a queued print and managing the queue. It works without a signal.'
+    ] },
     { version: '1.8.0', date: 'December 31, 2026', main: 'Print something again in one tap, and ask for a color that isn’t on the list.', items: [
       'Print it again fills in a new request with the same model, color, copies and note. Change what you like before you add it. It’s under Finished.',
       'On a linked phone, Print it again is under My requests, once a print is ready or picked up.',

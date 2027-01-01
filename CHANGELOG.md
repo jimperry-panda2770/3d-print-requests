@@ -7,6 +7,12 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.6.0 were copied from `version.js` when this file was started.
 
+## [1.9.0] - 2027-01-01
+
+### Added
+- **Print Manager guide**, in `guide.js`: fixed words and our own drawings, as inline SVG. Opened from the owner's Help and from a request with a model number. Owner only, and `own()` guards it with a PIN.
+- `tests/browser/guide.spec.js`, and the guide in the PIN and picture tests.
+
 ## [1.8.0] - 2026-12-31
 
 ### Added
