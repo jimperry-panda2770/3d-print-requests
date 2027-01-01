@@ -3,7 +3,7 @@
 self.APP = {
   id: '3d-print-requests',
   name: '3D Print Requests',
-  version: '1.9.0',
+  version: '1.9.1',
   url: 'https://jimperry-panda2770.github.io/3d-print-requests/',
   // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -19,6 +19,11 @@ self.APP = {
   more: 'https://jimperry-panda2770.github.io/app-list/',
   thanks: 'With thanks to the designers who share their models online. This app isn\u2019t connected with MakerWorld, Bambu Lab, Printables, Thingiverse or any other model site. QR codes are drawn with QR Code Generator by Kazuhiko Arase. Read aloud icon by Microsoft, from Fluent System Icons.',
   notes: [
+    { version: '1.9.1', date: 'January 1, 2027', main: 'The Print Manager guide has more room for each step.', items: [
+      'Tap a section’s name to jump to another section.',
+      'Close is now an X at the top right.',
+      'See all on one page is now a small list button at the top.'
+    ] },
     { version: '1.9.0', date: 'January 1, 2027', main: 'A picture guide shows how to queue a print in Bambu Handy.', items: [
       'Print Manager guide is for whoever starts the prints. It shows each screen as a drawing, with numbers on what to tap.',
       'Open it from Help, or from a request with How to queue a print.',
