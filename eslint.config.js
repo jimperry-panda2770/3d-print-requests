@@ -33,9 +33,9 @@ module.exports = [
   { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js', 'tests/**/*.js'], languageOptions: { ecmaVersion: 2024, sourceType: 'commonjs', globals: node }, rules },
   { files: ['eslint.config.js', 'playwright.config.js', 'scripts/**/*.js'], rules: { 'no-console': 'off' } },
   // Browser tests hand some code to the page, so they use page names too.
-  { files: ['tests/browser/**/*.js'], languageOptions: { globals: { ...browser, ...names('scrollTo scrollY APP Kit Data Link Working Vote Back Snapshot') } } },
+  { files: ['tests/browser/**/*.js'], languageOptions: { globals: { ...browser, ...names('scrollTo scrollY APP Kit Data Link GUIDE Working Vote Back Snapshot') } } },
   // The app's own files share these through the page.
-  { files: ['*.js'], languageOptions: { globals: names('Kit Data Link Art qrcode scrollTo atob btoa') } },
+  { files: ['*.js'], languageOptions: { globals: names('Kit Data Link Art GUIDE qrcode scrollTo atob btoa') } },
   // These files were written before the checks. A message about a fault for developers, and leaving the PIN out of a backup by name, are fine. So are a few leftover names.
   { files: ['app.js', 'data.js'], rules: { 'no-unused-vars': ['error', { args: 'none', ignoreRestSiblings: true, varsIgnorePattern: '^p$' }], 'prefer-const': 'off', 'no-console': ['error', { allow: ['error'] }] } },
   { files: ['link.js'], rules: { 'no-unused-vars': ['error', { varsIgnorePattern: '^made$' }] } },
