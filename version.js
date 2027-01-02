@@ -3,7 +3,7 @@
 self.APP = {
   id: '3d-print-requests',
   name: '3D Print Requests',
-  version: '1.9.3',
+  version: '1.10.0',
   url: 'https://jimperry-panda2770.github.io/3d-print-requests/',
   // The address that receives feedback. It adds feedback and votes, and gives back only the ideas chosen for the voting list.
   inbox: 'https://script.google.com/macros/s/AKfycbxWFeZYZ_jLXmRfDBljal0DpfrA0Yle0DkfC4VlBH9cVe7kCep90bylw1IdiAhgvQhCvg/exec',
@@ -19,6 +19,15 @@ self.APP = {
   more: 'https://jimperry-panda2770.github.io/app-list/',
   thanks: 'With thanks to the designers who share their models online. This app isn\u2019t connected with MakerWorld, Bambu Lab, Printables, Thingiverse or any other model site. QR codes are drawn with QR Code Generator by Kazuhiko Arase. Read aloud icon by Microsoft, from Fluent System Icons.',
   notes: [
+    { version: '1.10.0', date: 'January 1, 2027', main: 'With a PIN, the app waits 4 minutes before it locks, and keeps your place.', items: [
+      'If you use a PIN, your lists lock after 4 minutes away from the app. Before, they locked as soon as you left it.',
+      'They also lock after 4 minutes without a tap, in place of 2. A message still shows 20 seconds before.',
+      'After your PIN, you’re back on the same screen. An open form is still there, with anything you half typed.',
+      'While it’s locked, nobody can see your form. Someone else asking for a print gets an empty one.',
+      'Lock still locks at once, and so does going back from Review.',
+      'The 20-second message now shows on top of an open form. It used to be hidden behind it.',
+      'Two fixes: the last short message no longer stays behind the locked screen, and a private link that was being made waits for your PIN.'
+    ] },
     { version: '1.9.3', date: 'January 1, 2027', main: 'A clearer walkthrough, and easier buttons in the print guide.', items: [
       'The walkthrough has one step on each screen. Back and Next always stay in the same place, and an X closes it.',
       'In the Print guide, the buttons at the top are larger on small phones, and the buttons at the bottom keep the same size on every step.',

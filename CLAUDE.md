@@ -62,7 +62,7 @@ Commit titles start with the version when it changes: `v1.2.0: Add weekly totals
 - The owner pastes a request in, approves or declines it, picks a printer, and checks it off. The same request is never added twice.
 - A printer prints one thing at a time. When something should be done by now, the app asks.
 - **Linking is optional and off to start with.** Requests by message always work, also without it.
-- With a PIN, the lists lock after 2 minutes, when the app is left, and after every reload. Others can still ask for a print.
+- With a PIN, the lists lock after 4 minutes away from the app, after 4 minutes without a tap, and after every reload. Lock, and Back from Review, lock at once. After the PIN, the same screen and anything half typed come back. **Until then it's only in memory: never in the page, and never stored.** Others can still ask for a print, in a form of their own.
 - Help with the version at the top and a search box, and a walkthrough for the owner and one for a linked friend.
 - "Update ready: X to Y" with Update now, What's new and Later. It waits while something is open. Nothing installs without a yes while the app is open.
 - Feedback for everyone, on every screen, also during setup and on a friend's form: 1 to 5 stars on one row, then Idea, Problem, Question or Comment.

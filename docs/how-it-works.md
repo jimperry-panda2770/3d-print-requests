@@ -84,6 +84,16 @@ The mailbox takes at most 6,000 scrambled characters for a note and 40,000 for a
 
 The PIN keeps others out on a shared device. It isn't strong protection against someone skilled who has the unlocked phone, and Help says so. Only a scrambled check is kept (PBKDF2, 310,000 rounds). After 5 wrong tries there is a wait, counted before the check, so a reload can't undo it. Nobody can reset a forgotten PIN. The recovery code is the way back in, and a backup is the other.
 
+### Locking
+
+It locks after `LIMIT` (4 minutes) without a tap or away from the app. Phones pause timers in the background, so `since()` works the time out from the device's clock and the page's own, and takes the longer. A clock that was moved back locks. On leaving, `data-away` covers the screen. On coming back, `leftOrBack()` checks the time before the cover comes off.
+
+`lock()` calls `hold()` first. It takes the open sheet, the half-typed form, feedback, the search and the place out of the page, and keeps them in `HELD`, which is only in memory. The last short message is cleared too. After the PIN, `reopen()` and `putBack()` bring them back. Three things to know before changing it:
+
+- **Nothing in `HELD` may be drawn, read aloud or stored.** Someone else's request uses a new `A` and `draft`.
+- Something private that is ready after a wait goes through `later()`, so it can't open on the locked screen. An action that waits for a PIN check has to check `owner()` again after it.
+- The recovery code, erasing and bringing back a backup drop `HELD`. So does a reload. If another window changed the lists meanwhile, the screen comes back, but not the sheet, because it belongs to the old lists.
+
 Backups are locked with the owner's own password (AES-GCM, with a key from 600,000 rounds), and never hold the PIN.
 
 ## What leaves the device

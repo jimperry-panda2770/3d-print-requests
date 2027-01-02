@@ -24,6 +24,11 @@ button, input, select, textarea { font: inherit; color: inherit; } button { curs
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; } .loading { padding: 4rem 1rem; text-align: center; } .soft { color: var(--soft); } .small { font-size: .92rem; } .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ico { width: 1.6rem; height: 1.6rem; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .ico.fat { stroke-width: 4; }
 
+/* The warning before it locks, on top of an open sheet. */
+#soon { position: absolute; z-index: 2; inset: .5rem .6rem auto; margin: 0; font-weight: 700; }
+/* With a PIN, everything is covered from leaving the app until the time away has been checked. */
+[data-away] body > * { opacity: 0 !important; transition: none !important; animation: none !important; }
+
 header.top { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; background: var(--head); color: #fff; padding: calc(.45rem + env(safe-area-inset-top)) .6rem .45rem .9rem; border-bottom: 6px solid var(--lid); }
 header.top > b { flex: 1; min-width: min-content; font-size: 1.15rem; line-height: 1.15; display: flex; align-items: center; gap: .5rem; } header.top .tools { display: flex; margin-left: auto; } header.top > b span { min-width: min-content; } header.top :focus-visible { outline-color: #fff; outline-offset: -3px; }
 header.top button { min-width: 2.9rem; height: 2.9rem; padding: 0; display: grid; place-items: center; background: none; border: 0; color: #fff; border-radius: 12px; } header.top button.done { padding: 0 .8rem; margin-left: .25rem; background: #fff; color: #10293a; font-weight: 750; }

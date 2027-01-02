@@ -7,6 +7,29 @@ Use these headings when they apply: Added, Changed, Fixed, Removed, Security, **
 
 Versions up to 1.6.0 were copied from `version.js` when this file was started.
 
+## [1.10.0] - 2027-01-01
+
+### Changed
+- With a PIN, the lists lock after 4 minutes away from the app, in place of at once, and after 4 minutes without a tap, in place of 2. The time comes from clocks, not timers, and is checked before the screen is uncovered. The two minutes that opening a model, a message or a file used to get are gone, because every way of leaving now has four.
+- After the PIN, the same screen comes back with its search, scroll position, open sheet, half-typed form and feedback. `hold()` takes them out of the page into memory, and `reopen()` puts them back. PINs and passwords are emptied. The recovery code, erasing and a restored backup drop them.
+- Updating waits while the owner has something open behind the PIN.
+- `npm run check:standards` is the newer one from PWA-Template 1.5.2.
+
+### Fixed
+- Going back to a step of the walkthrough works, so it can return to the same one.
+- The warning before it locks was hidden behind an open sheet. It now shows on top of it.
+
+### Security
+- The last short message, which could name a print, stayed in the page after locking.
+- A private link, a recovery code or a PIN change that finished after it had locked could open on the locked screen. They now wait for the PIN, or change nothing.
+- Read aloud stops when the app is left, with a PIN.
+
+### Added
+- `tests/browser/lock.spec.js`. Two older tests described the two minutes, and now expect four.
+
+### Saved data
+- No change. What is held is never stored.
+
 ## [1.9.3] - 2027-01-01
 
 ### Added
