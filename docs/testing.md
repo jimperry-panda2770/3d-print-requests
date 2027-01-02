@@ -26,6 +26,7 @@ There is no build, so "production build" means: serve the real files in a folder
 | `app.spec.js` | Setting up, the form for friends, approving, the queue, printing and failed copies, printers that can't be used, people, search, Help, themes and read aloud |
 | `link.spec.js` | Linked phones: two devices with a pretend mailbox between them. Also that the mailbox can't read anything, and refuses changed notes |
 | `data.spec.js` | Saved lists, damage, locked backups, PINs and recovery codes, locking, full storage, erasing, a second window |
+| `lock.spec.js` | The PIN's lock: 4 minutes away or without a tap, what it hides, and what comes back after the PIN |
 | `feedback.spec.js` | Feedback, with a pretend answer, and exactly what is sent |
 | `standards.spec.js` | The Back button, System, Light and Dark, feedback on every screen, and that its picture never shows a private detail |
 | `vote.spec.js` | Voting on ideas, with a pretend list |
@@ -65,7 +66,8 @@ Try these on a real phone after changing `sw.js`, the manifest or icons:
 - [ ] Send a request from one phone to another by text message, and paste it in
 - [ ] Point a camera at the form's code, and at a private link's code
 - [ ] Link a second phone, send a request, and see it arrive
-- [ ] With a PIN, the lists lock when you leave the app for another one
+- [ ] With a PIN, half-type a request and leave for 1 minute: nothing changed. Leave for 5 minutes: it asks for the PIN, and then the words are still there
+- [ ] While it's locked, Ask for a print opens an empty form
 - [ ] Read aloud, with TalkBack turned on as well
 - [ ] The phone's own largest text size
 
