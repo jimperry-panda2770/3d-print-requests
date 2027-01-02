@@ -25,7 +25,7 @@ self.APP = {
       'After your PIN, you’re back on the same screen. An open form is still there, with anything you half typed.',
       'While it’s locked, nobody can see your form. Someone else asking for a print gets an empty one.',
       'Lock still locks at once, and so does going back from Review.',
-      'That message now shows on top of an open form. It used to be hidden behind it.',
+      'The 20-second message now shows on top of an open form. It used to be hidden behind it.',
       'Two fixes: the last short message no longer stays behind the locked screen, and a private link that was being made waits for your PIN.'
     ] },
     { version: '1.9.3', date: 'January 1, 2027', main: 'A clearer walkthrough, and easier buttons in the print guide.', items: [
